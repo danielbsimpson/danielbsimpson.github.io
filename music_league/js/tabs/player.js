@@ -10,7 +10,7 @@
  */
 
 import {
-  pointsPerSubmission, nameMap,
+  pointsPerSubmission, nameMap, leagueStandings,
   submissionTimingStats, voteTimingStats,
 } from '../data.js';
 
@@ -136,12 +136,10 @@ function buildProfile(container, data, playerName, names) {
       const leagueRoundIds = new Set(lrounds.map(r => r.ID));
       const leaguePps    = pps.filter(p => leagueRoundIds.has(p['Round ID']));
       if (!leaguePps.some(p => p['Submitter ID'] === playerId)) return;
-      const totals = new Map();
-      leaguePps.forEach(p => totals.set(p['Submitter ID'], (totals.get(p['Submitter ID']) || 0) + p.TotalPoints));
-      const sorted = [...totals.entries()].sort((a, b) => b[1] - a[1]);
-      const rank   = sorted.findIndex(([id]) => id === playerId);
+      const standings = leagueStandings(data, leagueRoundIds);
+      const rank   = standings.findIndex(s => s.id === playerId);
       if (rank < 0) return;
-      const pts = totals.get(playerId) || 0;
+      const pts = standings[rank].points;
       if (!bestLeague || rank < bestLeague.rank || (rank === bestLeague.rank && pts > bestLeague.pts)) {
         bestLeague = { rank, pts, leagueName: lname };
       }

@@ -5,7 +5,7 @@
 import {
   top3Winners, topPodiumAppearances, mostMisunderstood,
   playerRoundAverages, uniqueVotersPerPlayer, zeroPointsIncidents,
-  pointsPerSubmission, nameMap,
+  pointsPerSubmission, nameMap, leagueStandings,
 } from '../data.js';
 
 import {
@@ -47,18 +47,11 @@ export function renderLeaderboard(container, data) {
     'Bars show total points earned; the lollipops show average points per round.'
   ));
   {
-    const names  = nameMap(data.competitors);
-    const pps    = pointsPerSubmission(data.submissions, data.votes);
-    const totals = new Map();
-    pps.forEach(p => totals.set(p['Submitter ID'], (totals.get(p['Submitter ID']) || 0) + p.TotalPoints));
-
     const avgByName = new Map(playerRoundAverages(data).map(e => [e.name, e.avg_points]));
 
-    // Build one row per player: { name, total, avg }
-    const rows = [...totals.entries()].map(([id, total]) => {
-      const name = names.get(id) || id;
-      return { name, total, avg: avgByName.get(name) ?? 0 };
-    });
+    // One row per player in official standings order; the stable sort keeps tiebreaks intact
+    const rows = leagueStandings(data).map(({ name, points }) =>
+      ({ name, total: points, avg: avgByName.get(name) ?? 0 }));
 
     // Sort toggle
     const controls = el('div', 'sort-toggle');
@@ -105,9 +98,7 @@ export function renderLeaderboard(container, data) {
   // Shared computations used by the per-round heatmap below
   const names  = nameMap(data.competitors);
   const pps    = pointsPerSubmission(data.submissions, data.votes);
-  const totals = new Map();
-  pps.forEach(p => totals.set(p['Submitter ID'], (totals.get(p['Submitter ID']) || 0) + p.TotalPoints));
-  const sortedTotals = [...totals.entries()].sort((a, b) => b[1] - a[1]);
+  const standings = leagueStandings(data);
   const uvResult = uniqueVotersPerPlayer(data);
 
   // ── Zero points incidents ───────────────────────────────────────────────
@@ -160,7 +151,7 @@ export function renderLeaderboard(container, data) {
       .map(r => r.Name);
 
     // Build points player × round matrix
-    const playerNames = sortedTotals.map(([id]) => names.get(id) || id);
+    const playerNames = standings.map(s => s.name);
     const playerIndex = new Map(playerNames.map((n, i) => [n, i]));
 
     const pointsMatrix = playerNames.map(() => roundOrder.map(() => 0));

@@ -9,6 +9,7 @@
  *   nameMap(competitors)            -> Map<id, displayName>
  *   pointsPerSubmission(subs, votes)
  *   voterCountPerSubmission(votes)
+ *   leagueStandings(data)
  *   top3Winners(data, n)
  *   topPodiumAppearances(data, n)
  *   mostMisunderstood(data, n)
@@ -204,18 +205,51 @@ export function voterCountPerSubmission(votes) {
 
 // ── Leaderboard stats ─────────────────────────────────────────────────────
 
+// Overall standings using Music League's tiebreak rules: total points, then
+// most upvotes received (every peer upvote across all rounds), then fewest downvotes.
+export const compareStandings = (a, b) =>
+  b.points - a.points || b.upvotes - a.upvotes || a.downvotes - b.downvotes;
+
+// Map of `${Round ID}|||${SpotifyURI}` -> { upvotes, downvotes } received by that submission
+function voteTallies(votes) {
+  const tallies = new Map();
+  for (const v of votes) {
+    const pts = Number(v.Points || 0);
+    if (pts === 0) continue;
+    const key = `${v['Round ID']}|||${v.SpotifyURI}`;
+    if (!tallies.has(key)) tallies.set(key, { upvotes: 0, downvotes: 0 });
+    tallies.get(key)[pts > 0 ? 'upvotes' : 'downvotes']++;
+  }
+  return tallies;
+}
+
+// Adds a scored submission's points/upvotes/downvotes to its submitter's running entry
+function accumulateStanding(stats, sub, tallies) {
+  const id = sub['Submitter ID'];
+  if (!stats.has(id)) stats.set(id, { id, points: 0, upvotes: 0, downvotes: 0 });
+  const e = stats.get(id);
+  const t = tallies.get(`${sub['Round ID']}|||${sub.SpotifyURI}`);
+  e.points += sub.TotalPoints;
+  if (t) { e.upvotes += t.upvotes; e.downvotes += t.downvotes; }
+}
+
+// roundIds (optional Set) restricts the standings to those rounds, e.g. a single league.
+export function leagueStandings(data, roundIds = null) {
+  const names   = nameMap(data.competitors);
+  const tallies = voteTallies(data.votes);
+  const stats   = new Map();
+  pointsPerSubmission(data.submissions, data.votes)
+    .filter(p => !roundIds || roundIds.has(p['Round ID']))
+    .forEach(p => accumulateStanding(stats, p, tallies));
+  return [...stats.values()]
+    .sort(compareStandings)
+    .map((e, i) => ({ ...e, rank: i + 1, name: names.get(e.id) || e.id }));
+}
+
 export function top3Winners(data, topN = 5) {
-  const names = nameMap(data.competitors);
-  const pps   = pointsPerSubmission(data.submissions, data.votes);
-  const totals = new Map();
-  pps.forEach(p => {
-    const id = p['Submitter ID'];
-    totals.set(id, (totals.get(id) || 0) + p.TotalPoints);
-  });
-  return [...totals.entries()]
-    .sort((a, b) => b[1] - a[1])
+  return leagueStandings(data)
     .slice(0, topN)
-    .map(([id, pts], i) => ({ rank: i + 1, name: names.get(id) || id, points: pts }));
+    .map(({ rank, name, points }) => ({ rank, name, points }));
 }
 
 export function topPodiumAppearances(data, topN = 3) {
@@ -675,19 +709,17 @@ export function roundByRoundBreakdown(data) {
     ppsByRound.get(p['Round ID']).push(p);
   });
 
-  // Build result, accumulating cumulative totals as we walk through rounds
-  const cumulativePts = new Map(); // playerId -> running total
+  // Build result, accumulating cumulative standings as we walk through rounds
+  const tallies    = voteTallies(data.votes);
+  const cumulative = new Map(); // playerId -> { points, upvotes, downvotes }
 
   return orderedRounds.map(round => {
     const rid    = round.ID;
     const rName  = round.Name || rid;
     const entries = ppsByRound.get(rid) || [];
 
-    // Update cumulative totals with this round's results
-    entries.forEach(p => {
-      const id = p['Submitter ID'];
-      cumulativePts.set(id, (cumulativePts.get(id) || 0) + p.TotalPoints);
-    });
+    // Update cumulative standings with this round's results
+    entries.forEach(p => accumulateStanding(cumulative, p, tallies));
 
     // Top-3 submissions this round
     const top3 = [...entries]
@@ -702,13 +734,13 @@ export function roundByRoundBreakdown(data) {
       }));
 
     // Cumulative leaderboard top-3 as of this round
-    const leaderboard = [...cumulativePts.entries()]
-      .sort((a, b) => b[1] - a[1])
+    const leaderboard = [...cumulative.values()]
+      .sort(compareStandings)
       .slice(0, 3)
-      .map(([id, pts], i) => ({
+      .map((e, i) => ({
         rank:             i + 1,
-        name:             names.get(id) || id,
-        cumulativePoints: pts,
+        name:             names.get(e.id) || e.id,
+        cumulativePoints: e.points,
       }));
 
     return { roundId: rid, roundName: rName, top3, leaderboard };
@@ -720,8 +752,8 @@ export function roundByRoundBreakdown(data) {
  *
  * Returns the data needed to draw a "rank over time" line chart.
  * After each round (chronologically) every player who has submitted at
- * least once is assigned a rank based on cumulative points so far.
- * Ties are broken by player name (alphabetical) so the rank is stable.
+ * least once is assigned a rank based on cumulative standings so far
+ * (points, then upvotes, then fewest downvotes, then player name).
  *
  * Returns:
  *   {
@@ -742,29 +774,22 @@ export function rankOverTime(data) {
     ppsByRound.get(p['Round ID']).push(p);
   });
 
-  const cumulativePts = new Map(); // playerId -> running total
+  const tallies     = voteTallies(data.votes);
+  const cumulative  = new Map(); // playerId -> { points, upvotes, downvotes }
   // series data: playerName -> [{ round, rank }]
   const playerSeries  = new Map();
 
   orderedRounds.forEach(round => {
     const entries = ppsByRound.get(round.ID) || [];
 
-    // Update cumulative totals
-    entries.forEach(p => {
-      const id = p['Submitter ID'];
-      cumulativePts.set(id, (cumulativePts.get(id) || 0) + p.TotalPoints);
-    });
+    entries.forEach(p => accumulateStanding(cumulative, p, tallies));
 
     // Only rank players who have at least one submission so far
-    const ranked = [...cumulativePts.entries()]
-      .sort((a, b) => {
-        if (b[1] !== a[1]) return b[1] - a[1]; // higher points = better rank
-        const na = names.get(a[0]) || a[0];
-        const nb = names.get(b[0]) || b[0];
-        return na.localeCompare(nb);            // stable tie-break
-      });
+    const ranked = [...cumulative.values()]
+      .sort((a, b) => compareStandings(a, b) ||
+        (names.get(a.id) || a.id).localeCompare(names.get(b.id) || b.id)); // stable final fallback
 
-    ranked.forEach(([id], idx) => {
+    ranked.forEach(({ id }, idx) => {
       const playerName = names.get(id) || id;
       if (!playerSeries.has(playerName)) playerSeries.set(playerName, []);
       playerSeries.get(playerName).push({ round: round.Name || round.ID, rank: idx + 1 });
