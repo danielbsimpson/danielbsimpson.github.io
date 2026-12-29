@@ -9,7 +9,7 @@ import {
 
 import {
   el, sectionHeader, sectionCaption, divider,
-  recordTile, tileGroup, makeBarChart, makeLineChart, htmlTable, expander,
+  makeBarChart, makeLineChart, htmlTable, expander,
   ACCENT, PALETTE,
 } from '../charts.js';
 
@@ -39,80 +39,68 @@ export function renderTiming(container, data) {
   // Latest single submission = lowest sub_hours_before_deadline
   const latest_sub   = subRows.length  ? subRows.reduce((a, b)  => b.sub_hours_before_deadline  < a.sub_hours_before_deadline  ? b : a) : null;
 
-  function fmtHoursAfter(h) {
-    if (h < 1) {
-      const mins = Math.round(h * 60);
-      return mins === 0 ? '< 1m after playlist' : `${mins}m after playlist`;
+  // Single records use whole hours, averages retain minutes.
+  function duration(hours, average = false) {
+    if (hours < 1) {
+      const mins = Math.round(hours * 60);
+      return mins === 0 ? '< 1m' : `${mins}m`;
     }
-    return `${Math.round(h)}h after playlist`;
-  }
-  function fmtHoursBefore(h) {
-    if (h < 1) {
-      const mins = Math.round(h * 60);
-      return mins === 0 ? '< 1m before deadline' : `${mins}m before deadline`;
-    }
-    return `${Math.round(h)}h before deadline`;
+    if (!average) return `${Math.round(hours)}h`;
+    const hrs = Math.floor(hours);
+    const mins = Math.round((hours - hrs) * 60);
+    return mins ? `${hrs}h ${mins}m` : `${hrs}h`;
   }
 
-  const rRow = el('div', 'grid-4');
-  if (fastest_vote) rRow.appendChild(tileGroup('Fastest Single Vote',      [recordTile('⚡🗳️', fastest_vote.player_name, fmtHoursAfter(fastest_vote.vote_hours_after_playlist),  fastest_vote.round_name, '#0a1814', ACCENT)]));
-  if (slowest_vote) rRow.appendChild(tileGroup('Slowest Single Vote',      [recordTile('🐌🗳️', slowest_vote.player_name, fmtHoursAfter(slowest_vote.vote_hours_after_playlist),  slowest_vote.round_name, '#1e0a2e', '#b47bff')]));
-  if (earliest_sub) rRow.appendChild(tileGroup('Earliest Single Submission', [recordTile('📅⚡', earliest_sub.player_name, fmtHoursBefore(earliest_sub.sub_hours_before_deadline), earliest_sub.round_name, '#0a1e14', '#ffd166')]));
-  if (latest_sub)   rRow.appendChild(tileGroup('Latest Single Submission',   [recordTile('🔥📅', latest_sub.player_name,   fmtHoursBefore(latest_sub.sub_hours_before_deadline),   latest_sub.round_name,   '#2a0e0e', '#e05252')]));
-  container.appendChild(rRow);
-  container.appendChild(divider());
-
-  // ── Timing podiums ─────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('Timing Podiums'));
-  container.appendChild(sectionCaption('Top 3 per category based on average timing across all rounds.'));
-
-  const podiumGrid = el('div', 'grid-4');
-
-  function fmtAfterPlaylist(h) {
-    if (h < 1) {
-      const mins = Math.round(h * 60);
-      return mins === 0 ? '< 1m avg after playlist' : `${mins}m avg after playlist`;
-    }
-    const hrs  = Math.floor(h);
-    const mins = Math.round((h - hrs) * 60);
-    return mins > 0 ? `${hrs}h ${mins}m avg after playlist` : `${hrs}h avg after playlist`;
-  }
-  function fmtBeforeDeadline(h) {
-    if (h < 1) {
-      const mins = Math.round(h * 60);
-      return mins === 0 ? '< 1m avg before deadline' : `${mins}m avg before deadline`;
-    }
-    const hrs  = Math.floor(h);
-    const mins = Math.round((h - hrs) * 60);
-    return mins > 0 ? `${hrs}h ${mins}m avg before deadline` : `${hrs}h avg before deadline`;
+  function timeCard(label, player, time, context, round, tone) {
+    const card = el('div', 'time-card ' + tone);
+    const dial = el('span', 'timer-dial');
+    dial.setAttribute('aria-hidden', 'true');
+    card.append(el('h4', '', label), dial, el('strong', '', time), el('span', 'time-context', context),
+      el('b', '', player), el('span', 'time-round', round));
+    return card;
   }
 
-  // 1. Fastest average voter (lowest avg_hours_after_playlist)
-  const fastVoters = [...voteStats].sort((a, b) => a.avg_hours_after_playlist - b.avg_hours_after_playlist).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('Fastest Average Voter', fastVoters.map((e, i) =>
-    recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtAfterPlaylist(e.avg_hours_after_playlist), `${e.rounds_voted} rounds`, '#0a1814', ACCENT)
-  )));
+  const summary = el('div', 'timing-summary');
+  const records = el('div', 'timing-records');
+  if (fastest_vote) records.append(timeCard('Fastest Single Vote', fastest_vote.player_name,
+    duration(fastest_vote.vote_hours_after_playlist), 'after playlist', fastest_vote.round_name, 'fast'));
+  if (slowest_vote) records.append(timeCard('Slowest Single Vote', slowest_vote.player_name,
+    duration(slowest_vote.vote_hours_after_playlist), 'after playlist', slowest_vote.round_name, 'patient'));
+  if (earliest_sub) records.append(timeCard('Earliest Single Submission', earliest_sub.player_name,
+    duration(earliest_sub.sub_hours_before_deadline), 'before deadline', earliest_sub.round_name, 'early'));
+  if (latest_sub) records.append(timeCard('Latest Single Submission', latest_sub.player_name,
+    duration(latest_sub.sub_hours_before_deadline), 'before deadline', latest_sub.round_name, 'late'));
 
-  // 2. Most patient listener (highest avg_hours_after_playlist)
-  const patientVoters = [...voteStats].sort((a, b) => b.avg_hours_after_playlist - a.avg_hours_after_playlist).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('Most Patient Listener', patientVoters.map((e, i) =>
-    recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtAfterPlaylist(e.avg_hours_after_playlist), `${e.rounds_voted} rounds`, '#1e0a2e', '#b47bff')
-  )));
+  const podiums = el('div', 'timing-podiums');
+  function podium(label, tone, entries, isVote) {
+    const group = el('div', 'podium-list ' + tone);
+    const list = el('ol');
+    for (const [index, entry] of entries.slice(0, 3).entries()) {
+      const hours = isVote ? entry.avg_hours_after_playlist : entry.avg_hours_before_deadline;
+      const rounds = isVote ? entry.rounds_voted : entry.rounds_submitted;
+      const row = el('li');
+      row.append(el('span', 'podium-place', String(index + 1).padStart(2, '0')),
+        el('b', '', entry.player_name), el('strong', '', duration(hours, true)),
+        el('span', '', `${rounds} ${rounds === 1 ? 'round' : 'rounds'}`));
+      list.append(row);
+    }
+    group.append(el('h4', '', label), el('p', '', isVote ? 'Avg after playlist' : 'Avg before deadline'), list);
+    podiums.append(group);
+  }
 
-  // 3. Submits the earliest (highest avg_hours_before_deadline)
-  const earliestSubs = [...subStats].sort((a, b) => b.avg_hours_before_deadline - a.avg_hours_before_deadline).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('Submits the Earliest', earliestSubs.map((e, i) =>
-    recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtBeforeDeadline(e.avg_hours_before_deadline), `${e.rounds_submitted} rounds`, '#0a1e14', '#ffd166')
-  )));
+  podium('Fastest Average Voter', 'fast',
+    [...voteStats].sort((a, b) => a.avg_hours_after_playlist - b.avg_hours_after_playlist), true);
+  podium('Most Patient Listener', 'patient',
+    [...voteStats].sort((a, b) => b.avg_hours_after_playlist - a.avg_hours_after_playlist), true);
+  podium('Submits the Earliest', 'early',
+    [...subStats].sort((a, b) => b.avg_hours_before_deadline - a.avg_hours_before_deadline), false);
+  podium('Cuts It Close', 'late',
+    [...subStats].sort((a, b) => a.avg_hours_before_deadline - b.avg_hours_before_deadline), false);
 
-  // 4. Cuts it close (lowest avg_hours_before_deadline)
-  const lastSubs = [...subStats].sort((a, b) => a.avg_hours_before_deadline - b.avg_hours_before_deadline).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('Cuts It Close', lastSubs.map((e, i) =>
-    recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtBeforeDeadline(e.avg_hours_before_deadline), `${e.rounds_submitted} rounds`, '#2a0e0e', '#e05252')
-  )));
+  summary.append(records, divider(), sectionHeader('Timing Podiums'),
+    sectionCaption('Top 3 per category based on average timing across all rounds.'), podiums);
+  container.append(summary, divider());
 
-  container.appendChild(podiumGrid);
-  container.appendChild(divider());
 
   // ── Submission timing bar ───────────────────────────────────────────────
   container.appendChild(sectionHeader('Submission Timing — Hours Before Deadline'));
@@ -269,36 +257,26 @@ export function renderTiming(container, data) {
     playerVoteRows.sort((a, b) => (roundOrder.get(a.round) ?? 999) - (roundOrder.get(b.round) ?? 999));
 
     // ── 4 metric tiles ──────────────────────────────────────────────────
-    const tilesRow = el('div', 'grid-4');
-
-    // Avg submission lead time
+    const tilesRow = el('div', 'timing-records deep-records');
     if (playerSubStats) {
-      tilesRow.appendChild(tileGroup('Avg Submission Lead Time', [
-        recordTile('📅', playerName, fmtBeforeDeadline(playerSubStats.avg_hours_before_deadline), `${playerSubStats.rounds_submitted} rounds`, '#0a1e14', '#ffd166'),
-      ]));
+      tilesRow.append(timeCard('Avg Submission Lead Time', playerName,
+        duration(playerSubStats.avg_hours_before_deadline, true), 'avg before deadline',
+        `${playerSubStats.rounds_submitted} rounds`, 'early'));
     }
-
-    // Earliest single submission (max sub_hours_before_deadline for this player)
     if (playerSubRows.length) {
       const earliest = playerSubRows.reduce((a, b) => b.value > a.value ? b : a);
-      tilesRow.appendChild(tileGroup('Earliest Submission', [
-        recordTile('⚡📅', playerName, fmtHoursBefore(earliest.value), earliest.round, '#0a1814', ACCENT),
-      ]));
+      tilesRow.append(timeCard('Earliest Submission', playerName, duration(earliest.value),
+        'before deadline', earliest.round, 'fast'));
     }
-
-    // Avg voter turnaround time
     if (playerVoteStats) {
-      tilesRow.appendChild(tileGroup('Avg Voter Turnaround', [
-        recordTile('🗳️', playerName, fmtAfterPlaylist(playerVoteStats.avg_hours_after_playlist), `${playerVoteStats.rounds_voted} rounds`, '#0a1020', '#b47bff'),
-      ]));
+      tilesRow.append(timeCard('Avg Voter Turnaround', playerName,
+        duration(playerVoteStats.avg_hours_after_playlist, true), 'avg after playlist',
+        `${playerVoteStats.rounds_voted} rounds`, 'patient'));
     }
-
-    // Fastest single vote (min vote_hours_after_playlist for this player)
     if (playerVoteRows.length) {
       const fastest = playerVoteRows.reduce((a, b) => b.value < a.value ? b : a);
-      tilesRow.appendChild(tileGroup('Fastest Vote Cast', [
-        recordTile('⚡🗳️', playerName, fmtHoursAfter(fastest.value), fastest.round, '#0a1814', ACCENT),
-      ]));
+      tilesRow.append(timeCard('Fastest Vote Cast', playerName, duration(fastest.value),
+        'after playlist', fastest.round, 'fast'));
     }
 
     deepBody.appendChild(tilesRow);

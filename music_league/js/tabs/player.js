@@ -16,7 +16,7 @@ import {
 
 import {
   el, sectionHeader, sectionCaption, divider,
-  metricTile, recordTile, makeLineChart, htmlTable, expander, ACCENT,
+  metricTile, makeLineChart, htmlTable, expander,
 } from '../charts.js';
 
 // ── Public entry point ────────────────────────────────────────────────────
@@ -168,106 +168,64 @@ function buildProfile(container, data, playerName, names) {
     return mins > 0 ? `${sign}${hrs}h ${mins}m` : `${sign}${hrs}h`;
   }
 
-  // ── Helper functions for rank tiles ────────────────────────────────────
-  function rankOrdinal(r) {
-    const n = r + 1;
-    return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`;
+  function finishCard(label, result) {
+    if (!result) return metricTile(label, '—');
+    const card = el('div', 'finish-card');
+    const place = result.rank + 1;
+    const suffix = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+    const ordinal = new Intl.PluralRules('en', { type: 'ordinal' }).select(place);
+    const league = result.leagueName?.replace(/^(t5|uk|us)_league(\d+)$/i,
+      (_, group, number) => group.toUpperCase() + ' League ' + number);
+    const context = [result.roundName, league].filter(Boolean).join(' · ');
+    const disc = el('span', 'award-disc');
+    disc.setAttribute('aria-hidden', 'true');
+    card.dataset.place = place;
+    card.append(disc, el('h4', '', label), el('strong', '', place + suffix[ordinal]),
+      el('b', '', result.pts.toLocaleString() + ' pts'), el('p', '', context));
+    return card;
   }
-  function rankIcon(r) {
-    return r === 0 ? '🥇' : r === 1 ? '🥈' : r === 2 ? '🥉' : '🏅';
-  }
-  function rankBg(r) {
-    return r === 0 ? '#0a1e14' : r === 1 ? '#1a2228' : r === 2 ? '#2a1a0a' : '#21252e';
-  }
-  function rankAccent(r) {
-    return r === 0 ? ACCENT : r === 1 ? '#a8dadc' : r === 2 ? '#ffd166' : '#b4b1c4';
-  }
-
-  // ── Row 1: personal bests + total points ────────────────────────────────
-  const tileRow1 = el('div', 'grid-3');
-
-  if (bestLeague) {
-    tileRow1.appendChild(recordTile(
-      rankIcon(bestLeague.rank),
-      'Best League Finish',
-      `${rankOrdinal(bestLeague.rank)} place · ${bestLeague.pts.toLocaleString()} pts`,
-      bestLeague.leagueName,
-      rankBg(bestLeague.rank),
-      rankAccent(bestLeague.rank),
-    ));
-  } else {
-    tileRow1.appendChild(metricTile('Best League Finish', '—'));
-  }
-
-  if (bestRound) {
-    const ctx = bestRound.leagueName
-      ? `${bestRound.roundName} · ${bestRound.leagueName}`
-      : bestRound.roundName;
-    tileRow1.appendChild(recordTile(
-      rankIcon(bestRound.rank),
-      'Best Round Finish',
-      `${rankOrdinal(bestRound.rank)} place · ${bestRound.pts.toLocaleString()} pts`,
-      ctx,
-      rankBg(bestRound.rank),
-      rankAccent(bestRound.rank),
-    ));
-  } else {
-    tileRow1.appendChild(metricTile('Best Round Finish', '—'));
-  }
-
-  tileRow1.appendChild(metricTile('Total Points Received', totalPtsReceived.toLocaleString()));
-  container.appendChild(tileRow1);
 
   function participationTile(label, count) {
     const tile = metricTile(label, count);
-    const totalRounds = data.rounds.length;
-    const percentage = totalRounds ? ` (${(count / totalRounds * 100).toFixed(1)}%)` : '';
-    tile.appendChild(el('div', 'metric-detail', `${count} / ${totalRounds} rounds${percentage}`));
+    const total = data.rounds.length;
+    const percentage = total ? ` (${(count / total * 100).toFixed(1)}%)` : '';
+    if (total) {
+      const meter = el('div', 'participation-meter');
+      meter.style.setProperty('--filled', Math.min(count / total, 1) * 100 + '%');
+      if (total > 25) meter.classList.add('continuous');
+      else meter.style.setProperty('--rounds', total);
+      tile.append(meter);
+    }
+    tile.append(el('div', 'metric-detail', `${count} / ${total} rounds${percentage}`));
     return tile;
   }
 
-  // ── Row 2 ────────────────────────────────────────────────────────────────
-  const tileRow2 = el('div', 'grid-3');
-  tileRow2.appendChild(participationTile('Rounds Submitted', mySubs.length));
-  [
-    ['Avg Points / Round',   avgPts],
-    ['Round Wins 🏆',        roundWins],
-  ].forEach(([label, value]) => tileRow2.appendChild(metricTile(label, value)));
-  container.appendChild(tileRow2);
+  const summary = el('div', 'player-summary');
+  const bests = el('div', 'player-bests');
+  bests.append(finishCard('Best League Finish', bestLeague), finishCard('Best Round Finish', bestRound),
+    metricTile('Total Points Received', totalPtsReceived.toLocaleString()));
 
-  // ── Row 3 ────────────────────────────────────────────────────────────────
-  const tileRow3 = el('div', 'grid-3');
-  [
-    ['Podium (Top 3) 🥇',   podiumAppearances],
-    ['Zero-Point Rounds 😬', zeroPtRounds],
-    ['Total Points Given',   totalPtsGiven.toLocaleString()],
-  ].forEach(([label, value]) => tileRow3.appendChild(metricTile(label, value)));
-  container.appendChild(tileRow3);
+  const participation = el('div', 'player-participation');
+  participation.append(participationTile('Rounds Submitted', mySubs.length),
+    participationTile('Rounds Voted In', roundsVotedIn));
 
-  // ── Row 4 ────────────────────────────────────────────────────────────────
-  const tileRow4 = el('div', 'grid-3');
-  tileRow4.appendChild(participationTile('Rounds Voted In', roundsVotedIn));
-  [
-    ['Avg Before Deadline 📅', mySub  ? fmtH(mySub.avg_hours_before_deadline) : '—'],
-    ['Earliest Submission ⚡',  mySub  ? fmtH(mySub.max_hours_before_deadline) : '—'],
-  ].forEach(([label, value]) => tileRow4.appendChild(metricTile(label, value)));
-  container.appendChild(tileRow4);
+  const stats = el('div', 'player-stats');
+  stats.append(
+    metricTile('Avg Points / Round', avgPts),
+    metricTile('Round Wins', roundWins),
+    metricTile('Podium (Top 3)', podiumAppearances),
+    metricTile('Zero-Point Rounds', zeroPtRounds),
+    metricTile('Total Points Given', totalPtsGiven.toLocaleString()),
+    metricTile('Avg Before Deadline', fmtH(mySub?.avg_hours_before_deadline)),
+    metricTile('Earliest Submission', fmtH(mySub?.max_hours_before_deadline)),
+    metricTile('Latest Submission', fmtH(mySub?.min_hours_before_deadline),
+      mySub?.min_hours_before_deadline === 0 ? 'Last to Submit' : null),
+    metricTile('Avg After Playlist', fmtH(myVote?.avg_hours_after_playlist)),
+    metricTile('Fastest Vote', fmtH(myVote?.min_hours_after_playlist))
+  );
+  summary.append(bests, participation, stats);
+  container.append(summary, divider());
 
-  // ── Row 5 ────────────────────────────────────────────────────────────────
-  const tileRow5 = el('div', 'grid-3');
-  const isLastToSubmit = mySub && mySub.min_hours_before_deadline === 0;
-  tileRow5.appendChild(metricTile(
-    'Latest Submission 🔥',
-    mySub ? fmtH(mySub.min_hours_before_deadline) : '—',
-    isLastToSubmit ? 'Last to Submit' : null
-  ));
-  [
-    ['Avg After Playlist 🗳️', myVote ? fmtH(myVote.avg_hours_after_playlist) : '—'],
-    ['Fastest Vote ⚡',        myVote ? fmtH(myVote.min_hours_after_playlist) : '—'],
-  ].forEach(([label, value]) => tileRow5.appendChild(metricTile(label, value)));
-  container.appendChild(tileRow5);
-
-  container.appendChild(divider());
 
   // ── Points over time ─────────────────────────────────────────────────────
   if (mySubs.length > 1) {

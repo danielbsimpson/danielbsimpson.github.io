@@ -18,7 +18,6 @@
  *   statTile(icon, name, value)                 -> HTMLElement
  *   tileGroup(title, tiles)                         -> HTMLElement
  *   metricTile(label, value)                        -> HTMLElement
- *   recordTile(icon, player, metric, round, bg, accentColor) -> HTMLElement
  *   expander(header, content)                       -> HTMLElement
  */
 
@@ -80,17 +79,6 @@ export function metricTile(label, value, tag = null) {
   const d = el('div', 'metric-tile');
   const tagHtml = tag ? `<span class="metric-tag">${esc(tag)}</span>` : '';
   d.innerHTML = `<div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(String(value))}${tagHtml}</div>`;
-  return d;
-}
-
-export function recordTile(icon, player, metric, round, bg = '#1a2a1a', accentColor = ACCENT) {
-  const d = el('div', 'record-tile');
-  d.style.background = `color-mix(in srgb, ${bg} 28%, var(--bg-card))`;
-  d.innerHTML =
-    `<div class="record-tile-icon">${icon}</div>` +
-    `<div class="record-tile-player">${esc(player)}</div>` +
-    `<div class="record-tile-metric" style="color:${accentColor}">${esc(metric)}</div>` +
-    `<div class="record-tile-round">${esc(round)}</div>`;
   return d;
 }
 

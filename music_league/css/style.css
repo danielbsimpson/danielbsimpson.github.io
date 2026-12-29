@@ -633,17 +633,203 @@ main:not(:has(.tab-btn[data-tab='leaderboard'].active)) #leader {
   vertical-align: middle;
 }
 
-/* ── Record tiles (Timing) ─────────────────────────────────────────────── */
-.record-tile {
-  border-radius: var(--radius);
-  padding: 12px;
-  border: 1px solid var(--border);
-  text-align: center;
+/* Timing — stopwatch faces and ranked track lists */
+.timing-records, .timing-podiums, .player-summary, .player-bests, .player-participation, .player-stats {
+  display: grid;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
 }
-.record-tile-icon   { font-size: 1.3rem; margin-bottom: 4px; }
-.record-tile-player { font-size: 0.88rem; font-weight: 700; color: var(--text); }
-.record-tile-metric { font-size: 1rem; font-weight: 700; margin: 2px 0; }
-.record-tile-round  { font-size: 0.75rem; color: var(--text-muted); }
+.timing-records, .timing-podiums { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fast { --tone: var(--accent); }
+.patient { --tone: var(--lavender); }
+.early { --tone: #ffcf83; }
+.late { --tone: #ff998b; }
+.time-card, .podium-list, .finish-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: var(--bg-panel);
+}
+.time-card {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 12%, var(--bg-panel)), var(--bg-panel) 85%);
+}
+.time-card h4, .finish-card h4, .player-bests .metric-label {
+  font: 700 .8rem/1.35 'Segoe UI', sans-serif;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.time-card h4 { min-height: 2.7em; padding-right: 52px; }
+.timer-dial {
+  position: absolute;
+  top: 20px;
+  right: 16px;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--tone);
+  background: radial-gradient(circle, var(--tone) 10%, var(--bg) 11% 52%, transparent 53%),
+    repeating-conic-gradient(var(--tone) 0 4deg, var(--bg) 4deg 30deg);
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+.timer-dial::before, .timer-dial::after {
+  content: '';
+  position: absolute;
+  background: var(--tone);
+  border-radius: 3px;
+}
+.timer-dial::before { width: 26%; height: 9%; top: -17%; left: 37%; }
+.timer-dial::after {
+  width: 6%; height: 35%; top: 15%; left: 47%;
+  transform-origin: bottom;
+  transform: rotate(38deg);
+}
+.patient .timer-dial::after { transform: rotate(235deg); }
+.early .timer-dial::after { transform: rotate(302deg); }
+.late .timer-dial::after { transform: rotate(160deg); }
+.time-card strong {
+  font: 800 clamp(1.65rem, 2.7vw, 2.35rem)/1.15 'Segoe UI', sans-serif;
+  letter-spacing: -.04em;
+  color: var(--tone);
+  margin-top: 12px;
+}
+.time-context, .time-round, .podium-list p, .podium-list li span, .finish-card p {
+  font-size: .825rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.time-context { margin: 2px 0 14px; }
+.time-card b { padding-top: 10px; border-top: 1px solid #ffffff1c; margin-bottom: 2px; }
+.podium-list { padding-bottom: 6px; }
+.podium-list h4 { color: var(--tone); line-height: 1.25; }
+.podium-list p { margin: 3px 0 12px; }
+.podium-list li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 0 9px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+  font-size: .9rem;
+}
+.podium-list .podium-place {
+  grid-row: span 2;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  text-align: center;
+  font: bold 12px/28px Arial, sans-serif;
+}
+.podium-list li:first-child .podium-place { color: var(--bg); background: var(--tone); }
+.podium-list li strong { grid-column: 3; grid-row: 1 / 3; color: var(--tone); }
+.podium-list li span:last-child { grid-column: 2; }
+
+/* Player — vinyl awards and round participation meters */
+.player-bests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.player-participation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.player-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.player-summary .metric-tile { text-align: left; padding: 16px; background: var(--bg-panel); }
+.finish-card, .player-bests .metric-tile { position: relative; isolation: isolate; overflow: hidden; }
+.finish-card {
+  --tone: var(--lavender);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 14%, var(--bg-panel)), var(--bg-panel));
+}
+.finish-card[data-place="1"] { --tone: #ffda84; }
+.finish-card[data-place="2"] { --tone: #c0ddf3; }
+.finish-card[data-place="3"] { --tone: #ffac83; }
+.award-disc {
+  position: absolute;
+  z-index: -1;
+  width: 40%;
+  aspect-ratio: 1;
+  top: -14%;
+  right: -9%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tone) 3%, #16161d 4% 25%, transparent 26%),
+    repeating-radial-gradient(circle, #0003 0 1px, transparent 1px 3px),
+    repeating-conic-gradient(from 12deg, var(--tone), #1119 40deg, var(--tone) 85deg);
+  border: 2px solid var(--tone);
+  box-shadow: 0 7px 16px #0005;
+}
+.finish-card h4, .finish-card p { max-width: 72%; }
+.finish-card strong, .player-bests .metric-value {
+  display: inline-block;
+  font: 900 2.6rem/1.2 Arial, sans-serif;
+  letter-spacing: -.055em;
+  color: var(--tone);
+  margin: 10px 8px 6px 0;
+}
+.finish-card b { font-size: .95rem; }
+.player-bests .metric-tile:last-child {
+  background: var(--accent);
+  border-color: transparent;
+  --tone: var(--bg);
+}
+.player-bests .metric-tile:last-child .metric-label { color: var(--bg); }
+.player-bests .metric-tile:last-child::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  height: 64%;
+  z-index: -1;
+  background: repeating-linear-gradient(90deg, #161721 0 4%, transparent 4% 6%);
+  clip-path: polygon(0 100%,0 93%,12% 80%,18% 55%,25% 73%,36% 32%,42% 62%,48% 44%,54% 70%,65% 19%,72% 43%,79% 0,85% 50%,92% 34%,100% 62%,100% 100%);
+}
+.player-participation .metric-tile { --tone: var(--accent); display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.player-participation .metric-tile:last-child { --tone: var(--lavender); }
+.player-participation .metric-value { color: var(--tone); }
+.participation-meter {
+  grid-column: 1/-1;
+  height: 12px;
+  margin: 6px 0;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--tone) var(--filled), var(--border) var(--filled));
+  mask: linear-gradient(to right, black 0 calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--rounds)) 100%;
+}
+.participation-meter.continuous {
+  mask: none;
+}
+.player-participation .metric-detail { grid-column: 1/-1; }
+.player-stats .metric-value { color: var(--text); font-size: 1.3rem; }
+.player-stats .metric-tile:nth-child(n+6) .metric-value { color: var(--lavender); }
+@media (max-width: 1080px) {
+  .timing-records, .timing-podiums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .player-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finish-card b { display: block; margin-bottom: 5px; }
+  .award-disc { width: min(45%, 108px); top: 18%; }
+}
+@media (max-width: 760px) {
+  .player-bests, .player-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .player-bests .metric-tile:last-child { grid-column: 1/-1; }
+  .player-bests .metric-tile:last-child::after { width: 44%; height: 78%; }
+  .player-bests .metric-value { margin: 2px 0 0; }
+  .finish-card p { max-width: none; }
+  .award-disc { width: min(44%, 80px); top: 24px; }
+  .finish-card strong, .player-bests .metric-value { font-size: 2rem; }
+  .timing-records, .player-summary, .player-bests, .player-stats, .player-participation { gap: 10px; }
+  .time-card, .finish-card, .player-summary .metric-tile { padding: 12px; }
+  .time-card h4, .finish-card h4, .player-bests .metric-label { font-size: .71rem; }
+  .time-card h4 { padding-right: 0; }
+  .timer-dial { width: 30px; top: 56px; right: 12px; }
+  .time-card strong { font-size: 1.45rem; }
+  .player-participation .metric-tile { display: block; }
+}
+@media (max-width: 580px) {
+  .timing-podiums { grid-template-columns: 1fr; }
+  .time-card h4 { min-height: 3em; }
+  .deep-records .timer-dial { display: none; }
+}
+@media (max-width: 380px) {
+  .player-participation .metric-label, .player-stats .metric-label { min-height: 3em; }
+  .finish-card strong { font-size: 1.65rem; }
+  .time-card strong { font-size: 1.3rem; }
+  .timer-dial { width: 25px; right: 9px; }
+}
 
 /* ── Zero-point incident tiles ─────────────────────────────────────────── */
 .zero-chart {
@@ -883,18 +1069,6 @@ input.panel-search:focus { outline: 2px solid var(--accent); }
   border-color: var(--accent);
   color: #fff;
 }
-
-/* ── Timing section ────────────────────────────────────────────────────── */
-.podium-item {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 3px 0;
-  font-size: 0.82rem;
-}
-.podium-rank { font-size: 1rem; }
-.podium-name { font-weight: 600; }
-.podium-stat { color: var(--text-muted); }
 
 /* ── Headlines grid ────────────────────────────────────────────────────── */
 .headlines-grid {
@@ -1186,8 +1360,7 @@ input.panel-search,
 }
 .panel-label,
 .section-caption,
-.metric-label,
-.record-tile-round {
+.metric-label {
   font-size: 0.875rem;
 }
 .tile-group-title {
@@ -1248,20 +1421,12 @@ table.data-table th {
     grid-column: 1/-1;
   }
   .tile-group,
-  .metric-tile,
-  .record-tile {
+  .metric-tile {
     padding: 10px;
   }
   .tile-group-title {
     font-size: 0.72rem;
     letter-spacing: 0.04em;
-  }
-  .podium-item {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .podium-stat {
-    width: 100%;
   }
   .sort-toggle {
     gap: 5px;
