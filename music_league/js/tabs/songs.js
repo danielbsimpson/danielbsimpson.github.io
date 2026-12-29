@@ -10,7 +10,7 @@ import {
 
 import {
   el, sectionHeader, sectionCaption, divider,
-  makeBarChart, htmlTable, expander, esc, ACCENT,
+  makeBarChart, htmlTable, expander, ACCENT,
 } from '../charts.js';
 
 export function renderSongs(container, data) {
@@ -140,15 +140,15 @@ function renderRepeated(container, data) {
     container.appendChild(el('p', 'banner banner-success', 'No song was submitted more than once. 🎉'));
     return;
   }
-  const repeatedGrid = el('div', 'mini-tile-grid');
-  repeated.forEach(s => {
-    const tile = el('div', 'square-tile');
-    tile.style.background = '#282337';
-    tile.innerHTML =
-      `<span class="square-tile-title">${esc(s.title)}</span>` +
-      `<span class="square-tile-sub">${esc(s.artist)}</span>` +
-      `<span class="square-tile-value">${esc(s.count)}× submitted</span>`;
-    repeatedGrid.appendChild(tile);
+  const repeatedGrid = el('ul', 'record-list');
+  repeated.forEach(({ title, artist, count }) => {
+    const record = el('li', 'record-row');
+    const sleeve = el('span', 'record-sleeve');
+    sleeve.setAttribute('aria-hidden', 'true');
+    const details = el('div', 'record-details');
+    details.append(el('strong', '', title), el('span', '', artist));
+    record.append(sleeve, details, el('span', 'record-count', count + '× submitted'));
+    repeatedGrid.appendChild(record);
   });
   container.appendChild(repeatedGrid);
 }
@@ -159,14 +159,14 @@ function renderArtists(container, data) {
   container.appendChild(sectionCaption("Artists appearing most frequently across all submissions."));
 
   const artists = mostArtistAppearances(data, 10);
-  const artistsGrid = el('div', 'mini-tile-grid');
-  artists.forEach(a => {
-    const tile = el('div', 'square-tile');
-    tile.style.background = '#24242e';
-    tile.innerHTML =
-      `<span class="square-tile-title">${esc(a.artist)}</span>` +
-      `<span class="square-tile-value">${esc(a.count)}× appearances</span>`;
-    artistsGrid.appendChild(tile);
+  const artistsGrid = el('ul', 'ticket-grid');
+  artists.forEach(({ artist, count }) => {
+    const ticket = el('li', 'artist-ticket');
+    if (count === artists[0].count) ticket.classList.add('top-artist');
+    const stub = el('span', 'ticket-stub', count + '×');
+    stub.setAttribute('title', count + (count === 1 ? ' appearance' : ' appearances'));
+    ticket.append(el('strong', '', artist), stub);
+    artistsGrid.appendChild(ticket);
   });
   container.appendChild(artistsGrid);
 }

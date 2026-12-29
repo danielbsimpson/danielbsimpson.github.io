@@ -490,28 +490,122 @@ main:not(:has(.tab-btn[data-tab='leaderboard'].active)) #leader {
 .tile-name {flex:1; font-weight:600;white-space:normal;font-size:15px}
 .tile-value {color:var(--text-muted);font-size:14px}
 
-/* ── Square tiles (song / artist stats) ────────────────────────────────── */
-.mini-tile-grid {
+/* Song Stats — record sleeves and perforated gig tickets */
+.record-list, .ticket-grid {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 10px;
+  container-type: inline-size;
 }
-.square-tile {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.record-row {
+  --ink: var(--lavender);
+  --paper: #332358;
+  --size: 64px;
+  display: grid;
+  grid-template-columns: calc(var(--size) * 1.36) minmax(0, 1fr) auto;
+  gap: 14px;
   align-items: center;
-  text-align: center;
-  gap: 2px;
-  min-height: 84px;
-  padding: 8px 10px;
-  border-radius: 6px;
+  padding: 12px 16px 12px 12px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
-  overflow: hidden;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--ink) 12%, var(--bg-panel)), var(--bg-panel) 75%);
 }
-.square-tile-title { font-size: 0.78rem; font-weight: 700; color: var(--text); line-height: 1.2; max-width: 100%; }
-.square-tile-sub   { font-size: 0.7rem; color: var(--text-muted); line-height: 1.2; max-width: 100%; }
-.square-tile-value { font-size: 0.72rem; font-weight: 600; color: var(--accent); margin-top: 2px; }
+.record-row:nth-child(4n+2) { --ink: #ffab92; --paper: #581e35; }
+.record-row:nth-child(4n+3) { --ink: #8fe6de; --paper: #10364a; }
+.record-row:nth-child(4n) { --ink: var(--accent); --paper: #2a3d27; }
+.record-sleeve {
+  display: block;
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+}
+.record-sleeve::before, .record-sleeve::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 3px 7px #0006;
+}
+.record-sleeve::before {
+  border-radius: 50%;
+  transform: translateX(36%);
+  background:
+    radial-gradient(circle, #101014 3%, var(--ink) 4% 24%, #09090d 25% 28%, transparent 29%),
+    repeating-radial-gradient(circle, transparent 0 2px, #ffffff24 2px 3px),
+    repeating-conic-gradient(from 30deg, #060608, #45444f 32deg, #09090c 66deg, #09090c 90deg);
+}
+.record-sleeve::after {
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 72% 26%, #faf9ff 0 10%, transparent 11%),
+    repeating-radial-gradient(circle at 0 100%, var(--paper) 0 5%, var(--ink) 6% 10%);
+}
+.record-row:nth-child(3n+2) .record-sleeve::after {
+  background:
+    radial-gradient(circle at 50% 50%, var(--paper) 0 13%, transparent 14%),
+    repeating-conic-gradient(var(--ink) 0 12deg, var(--paper) 12deg 24deg);
+}
+.record-row:nth-child(3n) .record-sleeve::after {
+  background:
+    radial-gradient(circle at 50% 50%, var(--ink) 0 30%, transparent 31%),
+    repeating-linear-gradient(45deg, var(--paper) 0 6%, var(--ink) 6% 10%);
+}
+.record-details { display: grid; gap: 4px; line-height: 1.25; }
+.record-details span { color: var(--text-muted); font-size: .875rem; }
+.record-count { color: var(--ink); font-size: .82rem; font-weight: 600; }
+.record-row:only-child { --size: 94px; padding: 20px; }
+.record-row:only-child strong { font-size: 1.3rem; }
+.ticket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.artist-ticket {
+  --stub: 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  align-items: center;
+  min-height: 68px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  mask: radial-gradient(circle at calc(100% - var(--stub)) 0, transparent 5px, black 6px) 0 0 / 100% 51% no-repeat,
+        radial-gradient(circle at calc(100% - var(--stub)) 100%, transparent 5px, black 6px) 0 100% / 100% 51% no-repeat;
+}
+.artist-ticket strong { padding: 12px 14px; font-size: .95rem; line-height: 1.2; }
+.artist-ticket strong::before {
+  content: '';
+  display: block;
+  width: 46px;
+  height: 8px;
+  margin-bottom: 7px;
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 6px, transparent 6px 8px, currentColor 8px 10px, transparent 10px 13px);
+  color: var(--lavender);
+  opacity: .65;
+}
+.ticket-stub {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  border-left: 2px dashed #101014;
+  background: #333045;
+  color: var(--lavender);
+  font: 800 1.15rem Arial, sans-serif;
+}
+.artist-ticket.top-artist .ticket-stub { background: var(--accent); color: var(--bg); }
+@container (max-width: 460px) {
+  .record-row, .record-row:only-child {
+    --size: 62px;
+    grid-template-columns: calc(var(--size) * 1.36) minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 12px;
+  }
+  .record-sleeve { grid-row: span 2; }
+  .record-details { align-self: end; }
+  .record-count { align-self: start; }
+  .artist-ticket { --stub: 42px; }
+  .artist-ticket strong { font-size: .875rem; padding: 10px; }
+  .ticket-stub { font-size: 1rem; }
+}
+@container (max-width: 390px) {
+  .artist-ticket { grid-column: 1 / -1; --stub: 58px; min-height: 52px; }
+  .artist-ticket strong { display: flex; align-items: center; gap: 12px; }
+  .artist-ticket strong::before { width: 26px; height: 20px; flex-shrink: 0; margin: 0; }
+}
 
 /* ── Metric tiles (Economy) ────────────────────────────────────────────── */
 .metric-tile {
@@ -1063,7 +1157,7 @@ tr:first-child .points-bar:before {
     repeating-radial-gradient(circle, #0000 0 3px, #ffffff21 3px 4px),
     repeating-conic-gradient(from 12deg, #09090e, #35333e 25deg, #0b0a0f 65deg, #0b0a0f 90deg);
 }
-:is(.grid-2, .grid-3, .grid-4, .grid-5, .round-breakdown-body, .mini-tile-grid) > * {
+:is(.grid-2, .grid-3, .grid-4, .grid-5, .round-breakdown-body) > * {
   min-width: 0;
 }
 .sort-toggle {
