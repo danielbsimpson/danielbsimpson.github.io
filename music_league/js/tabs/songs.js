@@ -10,16 +10,17 @@ import {
 
 import {
   el, sectionHeader, sectionCaption, divider,
-  makeBarChart, htmlTable, expander, statTile, esc, ACCENT,
+  makeBarChart, htmlTable, expander, esc, ACCENT,
 } from '../charts.js';
 
 export function renderSongs(container, data) {
-  container.appendChild(sectionHeader('🎵 Song Stats'));
+  container.appendChild(sectionHeader('Song Stats'));
 
   // ── Top N slider ────────────────────────────────────────────────────────
   const ctrlRow = el('div', 'panel-control-row');
   ctrlRow.innerHTML = `<span class="panel-label">Show top </span>`;
   const rangeInput = document.createElement('input');
+  rangeInput.setAttribute('aria-label', 'Number of top songs');
   rangeInput.type      = 'range'; rangeInput.min = 3; rangeInput.max = 20; rangeInput.value = 10;
   rangeInput.className = 'panel-range'; rangeInput.id = 'songs-topn';
   const rangeLabel = el('span', 'panel-label', '10');
@@ -65,7 +66,7 @@ export function renderSongs(container, data) {
 
 function renderLiked(container, data, topN, ctrlRow) {
   container.innerHTML = '';
-  container.appendChild(sectionHeader('❤️ Most Universally Liked Songs'));
+  container.appendChild(sectionHeader('Most Universally Liked Songs'));
   if (ctrlRow) container.appendChild(ctrlRow);
   const { byPoints, byVoters } = mostUniversallyLiked(data, topN);
 
@@ -79,7 +80,7 @@ function renderLiked(container, data, topN, ctrlRow) {
     byPoints.map(s => s.total_points),
     { color: ACCENT, xLabel: 'Points', title: 'Most points received', horizontal: true }
   );
-  leftWrap.appendChild(expander('📋 Open Table View', htmlTable(
+  leftWrap.appendChild(expander('Open Table View', htmlTable(
     ['Title', 'Artist', 'Submitted By', 'Points', 'Voters'],
     byPoints.map(s => ({
       Title: s.title, Artist: s.artist, 'Submitted By': s.submitted_by,
@@ -96,7 +97,7 @@ function renderLiked(container, data, topN, ctrlRow) {
     byVoters.map(s => s.voter_count),
     { color: '#b47bff', xLabel: 'Voters', title: 'Most distinct voters', horizontal: true }
   );
-  rightWrap.appendChild(expander('📋 Open Table View', htmlTable(
+  rightWrap.appendChild(expander('Open Table View', htmlTable(
     ['Title', 'Artist', 'Submitted By', 'Points', 'Voters'],
     byVoters.map(s => ({
       Title: s.title, Artist: s.artist, 'Submitted By': s.submitted_by,
@@ -110,7 +111,7 @@ function renderLiked(container, data, topN, ctrlRow) {
 
 function renderBlowouts(container, data) {
   container.innerHTML = '';
-  container.appendChild(sectionHeader('💥 Biggest Blowouts'));
+  container.appendChild(sectionHeader('Biggest Blowouts'));
   container.appendChild(sectionCaption('Rounds where the winner had the largest margin over 2nd place.'));
 
   const blowouts = biggestBlowout(data);
@@ -119,7 +120,7 @@ function renderBlowouts(container, data) {
     blowouts.map(b => b.margin),
     { color: '#ffd166', horizontal: false, xLabel: 'Round', title: 'Winning margin per round (1st − 2nd place pts)', height: 320 }
   );
-  container.appendChild(expander('📋 Open Table View', htmlTable(
+  container.appendChild(expander('Open Table View', htmlTable(
     ['Round', 'Winner', 'Winning Song', 'Winner Pts', '2nd Place', '2nd Pts', 'Margin'],
     blowouts.map(b => ({
       Round: b.round, Winner: b.winner, 'Winning Song': b.winner_song,
@@ -131,7 +132,7 @@ function renderBlowouts(container, data) {
 
 function renderRepeated(container, data) {
   container.innerHTML = '';
-  container.appendChild(sectionHeader('🔁 Most Submitted Songs'));
+  container.appendChild(sectionHeader('Most Submitted Songs'));
   container.appendChild(sectionCaption('Songs submitted more than once across all rounds.'));
 
   const repeated = mostSubmittedSongs(data, 10);
@@ -142,7 +143,7 @@ function renderRepeated(container, data) {
   const repeatedGrid = el('div', 'mini-tile-grid');
   repeated.forEach(s => {
     const tile = el('div', 'square-tile');
-    tile.style.background = '#2a1a3a';
+    tile.style.background = '#282337';
     tile.innerHTML =
       `<span class="square-tile-title">${esc(s.title)}</span>` +
       `<span class="square-tile-sub">${esc(s.artist)}</span>` +
@@ -154,14 +155,14 @@ function renderRepeated(container, data) {
 
 function renderArtists(container, data) {
   container.innerHTML = '';
-  container.appendChild(sectionHeader('🎤 Most Artist Appearances'));
+  container.appendChild(sectionHeader('Most Artist Appearances'));
   container.appendChild(sectionCaption("Artists appearing most frequently across all submissions."));
 
   const artists = mostArtistAppearances(data, 10);
   const artistsGrid = el('div', 'mini-tile-grid');
   artists.forEach(a => {
     const tile = el('div', 'square-tile');
-    tile.style.background = '#3a1420';
+    tile.style.background = '#24242e';
     tile.innerHTML =
       `<span class="square-tile-title">${esc(a.artist)}</span>` +
       `<span class="square-tile-value">${esc(a.count)}× appearances</span>`;
@@ -237,7 +238,7 @@ function renderRestrictedList(data) {
   content.appendChild(searchRow);
   content.appendChild(tableWrap);
 
-  return expander(`🚫 Restricted List (${podiumRows.length} songs)`, content);
+  return expander(`Restricted List (${podiumRows.length} songs)`, content);
 }
 
 function renderAllSongs(data) {
@@ -283,5 +284,5 @@ function renderAllSongs(data) {
   content.appendChild(searchRow);
   content.appendChild(tableWrap);
 
-  return expander(`🎵 All Submitted Songs (${rows.length})`, content);
+  return expander(`All Submitted Songs (${rows.length})`, content);
 }

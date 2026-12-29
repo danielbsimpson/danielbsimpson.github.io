@@ -13,18 +13,18 @@ import {
 } from '../charts.js';
 
 export function renderComments(container, data) {
-  container.appendChild(sectionHeader('💬 Comments'));
+  container.appendChild(sectionHeader('Comments'));
 
   // ── Most talkative & most received ─────────────────────────────────────
   {
     const grid = el('div', 'grid-2');
 
     const talkWrap = el('div');
-    talkWrap.appendChild(el('h4', 'section-header', '🗣️ Most Talkative'));
+    talkWrap.appendChild(el('h4', 'section-header', 'Most Talkative'));
     const talk = mostTalkatativeCommenter(data);
     makeBarChart(talkWrap, talk.map(e => e.name), talk.map(e => e.total),
       { color: '#b47bff', xLabel: 'Comments Made', title: 'Total comments made' });
-    talkWrap.appendChild(expander('📋 Open Table View', htmlTable(
+    talkWrap.appendChild(expander('Open Table View', htmlTable(
       ['Player', 'Vote Comments', 'Sub Comments', 'Total'],
       talk.map(e => ({
         Player: e.name, 'Vote Comments': e.vote_comments,
@@ -34,11 +34,11 @@ export function renderComments(container, data) {
     grid.appendChild(talkWrap);
 
     const recvWrap = el('div');
-    recvWrap.appendChild(el('h4', 'section-header', '📬 Most Comments Received'));
+    recvWrap.appendChild(el('h4', 'section-header', 'Most Comments Received'));
     const recv = top3CommentWinners(data);
     makeBarChart(recvWrap, recv.map(e => e.name), recv.map(e => e.comments_received),
       { color: ACCENT, xLabel: 'Comments Received', title: 'Comments received on submitted songs' });
-    recvWrap.appendChild(expander('📋 Open Table View', htmlTable(
+    recvWrap.appendChild(expander('Open Table View', htmlTable(
       ['Rank', 'Player', 'Comments Received'],
       recv.map(e => ({ Rank: e.rank, Player: e.name, 'Comments Received': e.comments_received }))
     )));
@@ -49,7 +49,7 @@ export function renderComments(container, data) {
   container.appendChild(divider());
 
   // ── Songs with most comments ────────────────────────────────────────────
-  container.appendChild(sectionHeader('🎵 Songs with Most Comments Received'));
+  container.appendChild(sectionHeader('Songs with Most Comments Received'));
 
   const topSongs = topCommentedSongs(data, 5);
   if (topSongs.length > 0) {
@@ -88,7 +88,7 @@ export function renderComments(container, data) {
   allCommentsContent.appendChild(searchRow);
   allCommentsContent.appendChild(tableWrap);
 
-  container.appendChild(expander('😂 All Comments', allCommentsContent));
+  container.appendChild(expander('All Comments', allCommentsContent));
 
   function renderAll(filter = '') {
     tableWrap.innerHTML = '';

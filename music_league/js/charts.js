@@ -15,20 +15,20 @@
  *   sectionHeader(text)                             -> HTMLElement
  *   sectionCaption(text)                            -> HTMLElement
  *   divider()                                       -> HTMLElement
- *   statTile(icon, name, value, bg)                 -> HTMLElement
+ *   statTile(icon, name, value)                 -> HTMLElement
  *   tileGroup(title, tiles)                         -> HTMLElement
  *   metricTile(label, value)                        -> HTMLElement
  *   recordTile(icon, player, metric, round, bg, accentColor) -> HTMLElement
  *   expander(header, content)                       -> HTMLElement
  */
 
-export const ACCENT  = '#1DB954';
+export const ACCENT  = '#cefe69';
 export const PALETTE = [
-  '#1DB954', '#ffd166', '#ef476f', '#118ab2', '#06d6a0',
+  '#cefe69', '#ffd166', '#ef476f', '#bca5ff', '#06d6a0',
   '#f4a261', '#e76f51', '#a8dadc', '#c77dff', '#ff6b6b',
   '#4ecdc4', '#ffe66d', '#ff9f1c', '#2ec4b6', '#e71d36',
 ];
-export const BUCKET_COLORS = ['#1DB954', '#ffd166', '#ef476f', '#888888'];
+export const BUCKET_COLORS = ['#cefe69', '#ffd166', '#ef476f', '#888888'];
 
 const CHART_DEFAULTS = {
   responsive: true,
@@ -38,14 +38,14 @@ const CHART_DEFAULTS = {
     tooltip: {
       backgroundColor: 'rgba(15,18,27,.95)',
       titleColor: '#dde1ea',
-      bodyColor: '#8b92a5',
+      bodyColor: '#b4b1c4',
       borderColor: '#2e3340',
       borderWidth: 1,
     },
   },
   scales: {
-    x: { ticks: { color: '#8b92a5' }, grid: { color: 'rgba(255,255,255,.05)' } },
-    y: { ticks: { color: '#8b92a5' }, grid: { color: 'rgba(255,255,255,.05)' } },
+    x: { ticks: { color: '#b4b1c4' }, grid: { color: 'rgba(255,255,255,.05)' } },
+    y: { ticks: { color: '#b4b1c4' }, grid: { color: 'rgba(255,255,255,.05)' } },
   },
 };
 
@@ -62,9 +62,8 @@ export function sectionHeader(text) { return el('h3', 'section-header', text); }
 export function sectionCaption(text) { return el('p', 'section-caption', text); }
 export function divider() { return el('hr', 'section-divider'); }
 
-export function statTile(icon, name, value, bg = '#21252e') {
+export function statTile(icon, name, value) {
   const tile = el('div', 'stat-tile');
-  tile.style.background = bg;
   tile.innerHTML = `<span class="tile-icon">${icon}</span><span class="tile-name">${esc(name)}</span><span class="tile-value">${esc(value)}</span>`;
   return tile;
 }
@@ -86,7 +85,7 @@ export function metricTile(label, value, tag = null) {
 
 export function recordTile(icon, player, metric, round, bg = '#1a2a1a', accentColor = ACCENT) {
   const d = el('div', 'record-tile');
-  d.style.background = bg;
+  d.style.background = `color-mix(in srgb, ${bg} 28%, var(--bg-card))`;
   d.innerHTML =
     `<div class="record-tile-icon">${icon}</div>` +
     `<div class="record-tile-player">${esc(player)}</div>` +
@@ -97,13 +96,16 @@ export function recordTile(icon, player, metric, round, bg = '#1a2a1a', accentCo
 
 export function expander(headerText, contentEl) {
   const wrap = el('div', 'expander');
-  const head = el('div', 'expander-header');
+  const head = el('button', 'expander-header');
+  head.setAttribute('aria-expanded', 'false');
   head.innerHTML = `<span>${esc(headerText)}</span><span class="expander-chevron">▼</span>`;
   const body = el('div', 'expander-body');
   body.appendChild(contentEl);
   wrap.appendChild(head);
   wrap.appendChild(body);
-  head.addEventListener('click', () => wrap.classList.toggle('open'));
+  head.addEventListener('click', () => {
+    head.setAttribute('aria-expanded', wrap.classList.toggle('open'));
+  });
   return wrap;
 }
 
@@ -152,7 +154,8 @@ export function makeBarChart(container, labels, values, opts = {}) {
         data: values,
         backgroundColor: Array.isArray(color) ? color : labels.map(() => color),
         borderWidth: 0,
-        borderRadius: 3,
+        borderRadius: 5,
+        maxBarThickness: 26,
       }],
     },
     options: {
@@ -171,11 +174,21 @@ export function makeBarChart(container, labels, values, opts = {}) {
       },
       scales: isHoriz
         ? {
-            x: { ...CHART_DEFAULTS.scales.x, title: { display: !!opts.xLabel, text: opts.xLabel || '', color: '#8b92a5' } },
-            y: { ...CHART_DEFAULTS.scales.y, ticks: { color: '#8b92a5', autoSkip: false } },
+            x: { ...CHART_DEFAULTS.scales.x, title: { display: !!opts.xLabel, text: opts.xLabel || '', color: '#b4b1c4' } },
+            y: {
+              ...CHART_DEFAULTS.scales.y,
+              ticks: {
+                color: '#b4b1c4', autoSkip: false,
+                callback(value) {
+                  const label = this.getLabelForValue(value);
+                  const limit = Math.max(12, Math.floor(this.chart.width / 18));
+                  return label.length > limit ? label.slice(0, limit - 1) + '…' : label;
+                },
+              },
+            },
           }
         : {
-            x: { ...CHART_DEFAULTS.scales.x, ticks: { color: '#8b92a5', maxRotation: 45 } },
+            x: { ...CHART_DEFAULTS.scales.x, ticks: { color: '#b4b1c4', maxRotation: 45 } },
             y: { ...CHART_DEFAULTS.scales.y },
           },
     },
@@ -201,7 +214,8 @@ export function makeGroupedBarChart(container, players, datasets, opts = {}) {
         data:  d.data,
         backgroundColor: d.color,
         borderWidth: 0,
-        borderRadius: 3,
+        borderRadius: 5,
+        maxBarThickness: 26,
       })),
     },
     options: {
@@ -215,8 +229,8 @@ export function makeGroupedBarChart(container, players, datasets, opts = {}) {
         },
       },
       scales: {
-        x: { ...CHART_DEFAULTS.scales.x, ticks: { maxRotation: 45, color: '#8b92a5' } },
-        y: { ...CHART_DEFAULTS.scales.y, title: { display: !!opts.yLabel, text: opts.yLabel || '', color: '#8b92a5' } },
+        x: { ...CHART_DEFAULTS.scales.x, ticks: { maxRotation: 45, color: '#b4b1c4' } },
+        y: { ...CHART_DEFAULTS.scales.y, title: { display: !!opts.yLabel, text: opts.yLabel || '', color: '#b4b1c4' } },
       },
     },
   });
@@ -287,7 +301,8 @@ export function makeComboChart(container, labels, bars, line, opts = {}) {
           data: bars.data,
           backgroundColor: bars.color || ACCENT,
           borderWidth: 0,
-          borderRadius: 3,
+          borderRadius: 5,
+        maxBarThickness: 26,
           [isHoriz ? 'xAxisID' : 'yAxisID']: barAxis,
           order: 2,
         },
@@ -320,12 +335,12 @@ export function makeComboChart(container, labels, bars, line, opts = {}) {
       },
       scales: isHoriz
         ? {
-            y: { ...CHART_DEFAULTS.scales.y, ticks: { color: '#8b92a5', autoSkip: false } },
+            y: { ...CHART_DEFAULTS.scales.y, ticks: { color: '#b4b1c4', autoSkip: false } },
             [barAxis]:  valueScale(bars.label, 'bottom', bars.color || ACCENT, barVisible, barVisible),
             [lineAxis]: valueScale(line.label, soleLine ? 'bottom' : 'top', lineColor, soleLine, lineVisible),
           }
         : {
-            x: { ...CHART_DEFAULTS.scales.x, ticks: { color: '#8b92a5', maxRotation: 45, minRotation: 45, autoSkip: false } },
+            x: { ...CHART_DEFAULTS.scales.x, ticks: { color: '#b4b1c4', maxRotation: 45, minRotation: 45, autoSkip: false } },
             [barAxis]:  valueScale(bars.label, 'left', bars.color || ACCENT, barVisible, barVisible),
             [lineAxis]: valueScale(line.label, soleLine ? 'left' : 'right', lineColor, soleLine, lineVisible),
           },
@@ -363,13 +378,13 @@ export function makeStackedBarChart(container, labels, datasets, opts = {}) {
         x: {
           ...CHART_DEFAULTS.scales.x,
           stacked: true,
-          ticks: { color: '#8b92a5', maxRotation: 45 },
+          ticks: { color: '#b4b1c4', maxRotation: 45 },
         },
         y: {
           ...CHART_DEFAULTS.scales.y,
           stacked: true,
           max: opts.maxY || undefined,
-          title: { display: !!opts.yLabel, text: opts.yLabel || '', color: '#8b92a5' },
+          title: { display: !!opts.yLabel, text: opts.yLabel || '', color: '#b4b1c4' },
         },
       },
     },
@@ -416,7 +431,7 @@ export function makeLineChart(container, roundLabels, series, opts = {}) {
         legend: { display: true, labels: { color: '#ccc', boxWidth: 12, usePointStyle: true } },
       },
       scales: {
-        x: { ...CHART_DEFAULTS.scales.x, ticks: { color: '#8b92a5', maxRotation: 45 } },
+        x: { ...CHART_DEFAULTS.scales.x, ticks: { color: '#b4b1c4', maxRotation: 45 } },
         y: { ...CHART_DEFAULTS.scales.y },
       },
     },
@@ -462,6 +477,13 @@ export function makeDonutChart(container, labels, values, colors, opts = {}) {
 }
 
 // ── D3 heatmap ────────────────────────────────────────────────────────────
+
+function positionTooltip(tooltip, event) {
+  const left = Math.min(event.clientX + 12, window.innerWidth - tooltip.offsetWidth - 8);
+  const top = event.clientY - tooltip.offsetHeight - 12;
+  tooltip.style.left = Math.max(8, left) + 'px';
+  tooltip.style.top = (top > 0 ? top : event.clientY + 12) + 'px';
+}
 
 export function makeHeatmap(container, rowLabels, colLabels, matrix, opts = {}) {
   /**
@@ -517,10 +539,7 @@ export function makeHeatmap(container, rowLabels, colLabels, matrix, opts = {}) 
           tooltip.style.display = 'block';
           tooltip.textContent = `${row} × ${col}: ${val}`;
         })
-        .on('mousemove', (event) => {
-          tooltip.style.left = (event.clientX + 12) + 'px';
-          tooltip.style.top  = (event.clientY - 28) + 'px';
-        })
+        .on('mousemove', event => positionTooltip(tooltip, event))
         .on('mouseleave', () => { tooltip.style.display = 'none'; });
 
       // Cell value label if cell big enough
@@ -530,7 +549,8 @@ export function makeHeatmap(container, rowLabels, colLabels, matrix, opts = {}) 
           .attr('y', yScale(row) + yScale.bandwidth() / 2 + 4)
           .attr('text-anchor', 'middle')
           .attr('font-size', '10px')
-          .attr('fill', val > (vMin + vMax) / 2 ? '#fff' : '#ccc')
+          .attr('pointer-events', 'none')
+          .attr('fill', d3.lab(colorScale(val)).l > 50 ? '#101014' : '#fff')
           .text(val);
       }
     });
@@ -541,7 +561,7 @@ export function makeHeatmap(container, rowLabels, colLabels, matrix, opts = {}) 
     .attr('transform', `translate(0,${cellH * rowLabels.length})`)
     .call(d3.axisBottom(xScale).tickSize(0))
     .selectAll('text')
-    .attr('fill', '#8b92a5')
+    .attr('fill', '#b4b1c4')
     .attr('font-size', '10px')
     .attr('transform', 'rotate(-35)')
     .attr('text-anchor', 'end')
@@ -553,7 +573,7 @@ export function makeHeatmap(container, rowLabels, colLabels, matrix, opts = {}) 
   g.append('g')
     .call(d3.axisLeft(yScale).tickSize(0))
     .selectAll('text')
-    .attr('fill', '#8b92a5')
+    .attr('fill', '#b4b1c4')
     .attr('font-size', '11px');
 
   g.selectAll('.domain').attr('stroke', 'none');
@@ -563,7 +583,7 @@ export function makeHeatmap(container, rowLabels, colLabels, matrix, opts = {}) 
       .attr('x', width / 2)
       .attr('y', 18)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#8b92a5')
+      .attr('fill', '#b4b1c4')
       .attr('font-size', '12px')
       .text(opts.title);
   }
@@ -630,10 +650,7 @@ export function makeSankey(container, nodes, links, opts = {}) {
       tooltip.style.display = 'block';
       tooltip.textContent   = `${d.source.name} → ${d.target.name}: ${d.value}`;
     })
-    .on('mousemove', (event) => {
-      tooltip.style.left = (event.clientX + 12) + 'px';
-      tooltip.style.top  = (event.clientY - 28) + 'px';
-    })
+    .on('mousemove', event => positionTooltip(tooltip, event))
     .on('mouseleave', () => { tooltip.style.display = 'none'; });
 
   // Nodes
@@ -650,10 +667,7 @@ export function makeSankey(container, nodes, links, opts = {}) {
       tooltip.style.display = 'block';
       tooltip.textContent   = `${d.name}: ${d.value}`;
     })
-    .on('mousemove', (event) => {
-      tooltip.style.left = (event.clientX + 12) + 'px';
-      tooltip.style.top  = (event.clientY - 28) + 'px';
-    })
+    .on('mousemove', event => positionTooltip(tooltip, event))
     .on('mouseleave', () => { tooltip.style.display = 'none'; });
 
   // Labels
@@ -731,32 +745,29 @@ export function makeScatter(container, series, opts = {}) {
         tooltip.style.display = 'block';
         tooltip.textContent   = `${s.player}\n${d.round || ''}\n${opts.xLabel || 'x'}: ${Math.round(d.x * 10) / 10}\n${opts.yLabel || 'y'}: ${Math.round(d.y * 10) / 10}`;
       })
-      .on('mousemove', (event) => {
-        tooltip.style.left = (event.clientX + 12) + 'px';
-        tooltip.style.top  = (event.clientY - 28) + 'px';
-      })
+      .on('mousemove', event => positionTooltip(tooltip, event))
       .on('mouseleave', () => { tooltip.style.display = 'none'; });
   });
 
   // Axes
   g.append('g').attr('transform', `translate(0,${height})`)
     .call(d3.axisBottom(xScale))
-    .selectAll('text').attr('fill', '#8b92a5');
+    .selectAll('text').attr('fill', '#b4b1c4');
   g.append('g')
     .call(d3.axisLeft(yScale))
-    .selectAll('text').attr('fill', '#8b92a5');
+    .selectAll('text').attr('fill', '#b4b1c4');
 
   g.selectAll('.domain').attr('stroke', '#2e3340');
 
   // Axis labels
   if (opts.xLabel) {
     g.append('text').attr('x', width / 2).attr('y', height + 44)
-      .attr('text-anchor', 'middle').attr('fill', '#8b92a5').attr('font-size', '11px')
+      .attr('text-anchor', 'middle').attr('fill', '#b4b1c4').attr('font-size', '11px')
       .text(opts.xLabel);
   }
   if (opts.yLabel) {
     g.append('text').attr('transform', 'rotate(-90)').attr('x', -height / 2).attr('y', -46)
-      .attr('text-anchor', 'middle').attr('fill', '#8b92a5').attr('font-size', '11px')
+      .attr('text-anchor', 'middle').attr('fill', '#b4b1c4').attr('font-size', '11px')
       .text(opts.yLabel);
   }
 

@@ -325,6 +325,7 @@ export function playerRoundAverages(data) {
   });
   return [...sums.entries()]
     .map(([id, { sum, count }]) => ({
+      id,
       name:       names.get(id) || id,
       avg_points: Math.round((sum / count) * 100) / 100,
       rounds:     count,

@@ -15,86 +15,70 @@
 </head>
 <body>
 
-<!-- ====================================================================== -->
-<!-- SIDEBAR                                                                  -->
-<!-- ====================================================================== -->
-<aside id="sidebar">
-  <div id="sidebar-header">
-    <!-- <span class="sidebar-icon">🎵</span> -->
-    <h1 id="sidebar-title">Work Music League Stats</h1>
-    <p class="sidebar-author"><a href="../index.html">By Daniel Simpson</a></p>
-  </div>
+<header class="masthead">
+  <h1><a href="leagues.html">Music League</a></h1>
+  <details id="filters">
+    <summary><span id="region-label">Work</span> <span id="selection">League settings</span></summary>
+    <div class="filter-body">
+      <div class="sidebar-section">
+        <h3>Region</h3>
+        <label class="radio-label">
+          <input type="radio" name="region" value="US" checked /> <img src="https://flagcdn.com/16x12/us.png" alt="US" style="vertical-align:middle;margin-right:4px"> US Leagues
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="region" value="EU" /> <img src="https://flagcdn.com/16x12/gb.png" alt="UK" style="vertical-align:middle;margin-right:4px"> UK Leagues
+        </label>
+      </div>
 
-  <hr />
 
-  <div class="sidebar-section">
-    <h3>Region</h3>
-    <label class="radio-label">
-      <input type="radio" name="region" value="US" checked /> <img src="https://flagcdn.com/16x12/us.png" alt="US" style="vertical-align:middle;margin-right:4px"> US Leagues
-    </label>
-    <label class="radio-label">
-      <input type="radio" name="region" value="EU" /> <img src="https://flagcdn.com/16x12/gb.png" alt="UK" style="vertical-align:middle;margin-right:4px"> UK Leagues
-    </label>
-  </div>
+      <div class="sidebar-section">
+        <h3>League Mode</h3>
+        <label class="radio-label">
+          <input type="radio" name="mode" value="single" checked /> Single League
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="mode" value="cumulative" /> Cumulative
+        </label>
+      </div>
 
-  <hr />
+      <div class="sidebar-section" id="single-select-wrap">
+        <h3>Select League</h3>
+        <select id="single-league-select" aria-label="Select league" class="sidebar-select"></select>
+      </div>
 
-  <div class="sidebar-section">
-    <h3>League Mode</h3>
-    <label class="radio-label">
-      <input type="radio" name="mode" value="single" checked /> Single League
-    </label>
-    <label class="radio-label">
-      <input type="radio" name="mode" value="cumulative" /> Cumulative
-    </label>
-  </div>
+      <div class="sidebar-section" id="multi-select-wrap" style="display:none">
+        <h3>Select Leagues</h3>
+        <div id="multi-league-checkboxes"></div>
+      </div>
 
-  <div class="sidebar-section" id="single-select-wrap">
-    <h3>Select League</h3>
-    <select id="single-league-select" class="sidebar-select"></select>
-  </div>
+      <a href="leagues.html">← Back to League Selection</a>
+    </div>
+  </details>
+</header>
 
-  <div class="sidebar-section" id="multi-select-wrap" style="display:none">
-    <h3>Select Leagues</h3>
-    <div id="multi-league-checkboxes"></div>
-  </div>
-
-  <hr />
-
-  <div id="sidebar-stats" class="sidebar-stats-box"></div>
-
-  <div class="sidebar-section sidebar-back">
-    <a href="leagues.html" class="sidebar-back-link">← Back to League Selection</a>
-  </div>
-</aside>
-
-<!-- ====================================================================== -->
-<!-- MAIN CONTENT                                                             -->
-<!-- ====================================================================== -->
 <main id="main">
 
   <!-- Loading/error banners -->
   <div id="loading-banner" class="banner banner-info">Loading league data…</div>
   <div id="error-banner" class="banner banner-error" style="display:none"></div>
 
-  <!-- Page header -->
+  <!-- Tab navigation -->
+  <nav aria-label="Dashboard" id="tab-nav" style="display:none">
+    <button class="tab-btn active" data-tab="leaderboard">Leaderboard</button>
+    <button class="tab-btn" data-tab="songs">Song Stats</button>
+    <button class="tab-btn" data-tab="fanmap">Fan Map</button>
+    <button class="tab-btn" data-tab="trends">Trends</button>
+    <button class="tab-btn" data-tab="comments">Comments</button>
+    <button class="tab-btn" data-tab="economy" style="display:none">Economy</button>
+    <button class="tab-btn" data-tab="timing">Timing</button>
+    <button class="tab-btn" data-tab="headlines" style="display:none">Headlines</button>
+    <button class="tab-btn" data-tab="player">Player</button>
+  </nav>
+
   <div id="page-header" style="display:none">
-    <h2 id="page-title">🎵 Work Music League Stats</h2>
+    <div id="leader"></div>
     <p id="page-caption" class="caption"></p>
   </div>
-
-  <!-- Tab navigation -->
-  <nav id="tab-nav" style="display:none">
-    <button class="tab-btn active" data-tab="leaderboard">🏆 Leaderboard</button>
-    <button class="tab-btn" data-tab="songs">🎵 Song Stats</button>
-    <button class="tab-btn" data-tab="fanmap">🤝 Fan Map</button>
-    <button class="tab-btn" data-tab="trends">📈 Trends</button>
-    <button class="tab-btn" data-tab="comments">💬 Comments</button>
-    <button class="tab-btn" data-tab="economy" style="display:none">💰 Economy</button>
-    <button class="tab-btn" data-tab="timing">⏱️ Timing</button>
-    <button class="tab-btn" data-tab="headlines" style="display:none">🗞️ Headlines</button>
-    <button class="tab-btn" data-tab="player">👤 Player</button>
-  </nav>
 
   <!-- Tab panels -->
   <div id="tab-panels" style="display:none">
@@ -110,6 +94,7 @@
   </div>
 
 </main>
+<footer><a href="leagues.html">← League selection</a><a href="../index.html">By Daniel Simpson</a></footer>
 
 <!-- ====================================================================== -->
 <!-- MODULES (load order matters — data first, then charts, then tabs)       -->
@@ -117,6 +102,7 @@
 <script type="module" src="js/data.js"></script>
 <script type="module" src="js/charts.js"></script>
 <script type="module">
+  import { updateHeader } from './js/dashboard.js';
   import { loadLeagueData } from './js/data.js';
   import { renderLeaderboard }  from './js/tabs/leaderboard.js';
   import { renderSongs }        from './js/tabs/songs.js';
@@ -246,7 +232,9 @@
     try {
       currentData = await loadLeagueData(dirs, getRegionBasePath(), getRegionAliases());
       doneLoading();
-      updateHeader(dirs);
+      $('region-label').textContent = document.querySelector('input[name=mode]:checked').value === 'cumulative'
+        ? 'Work · ' + getRegionConfig().label.replace(/ Leagues$/, '') : 'Work';
+      updateHeader(currentData, dirs.length, getRegionConfig().label);
       $('page-header').style.display = 'block';
       $('tab-nav').style.display     = 'flex';
       $('tab-panels').style.display  = 'block';
@@ -258,29 +246,13 @@
     }
   }
 
-  function updateHeader(dirs) {
-    const regionLabel = getRegionConfig().label;
-    $('page-title').textContent = `🎵 Work Music League Stats — ${regionLabel}`;
-    const { competitors, rounds, submissions, votes } = currentData;
-    const totalPts = votes.reduce((s, v) => s + Number(v.Points || 0), 0);
-    $('page-caption').textContent =
-      `${dirs.length} league(s)  ·  ${rounds.length} rounds  ·  ` +
-      `${new Set(competitors.map(c => c.ID)).size} competitors  ·  ` +
-      `${submissions.length} submissions  ·  ${totalPts.toLocaleString()} points given`;
-
-    $('sidebar-stats').innerHTML =
-      `<div class="stat-row"><span>Region</span><strong>${regionLabel}</strong></div>` +
-      `<div class="stat-row"><span>Leagues</span><strong>${dirs.length}</strong></div>` +
-      `<div class="stat-row"><span>Rounds</span><strong>${rounds.length}</strong></div>` +
-      `<div class="stat-row"><span>Submissions</span><strong>${submissions.length}</strong></div>`;
-  }
-
   // ── Tab switching ─────────────────────────────────────────────────────
   function switchTab(tabId, force = false) {
     activeTab = tabId;
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabId);
+      btn.setAttribute('aria-pressed', btn.dataset.tab === tabId);
     });
 
     document.querySelectorAll('.tab-panel').forEach(panel => {

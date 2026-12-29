@@ -15,7 +15,7 @@ import {
 } from '../charts.js';
 
 export function renderTrends(container, data) {
-  container.appendChild(sectionHeader('📈 Trends & Consistency'));
+  container.appendChild(sectionHeader('Trends & Consistency'));
 
   // Compute top-5 players by total points (used to default chart visibility)
   const top5Players = new Set(top3Winners(data, 5).map(e => e.name));
@@ -25,14 +25,14 @@ export function renderTrends(container, data) {
     const grid = el('div', 'grid-2');
 
     const conWrap = el('div');
-    conWrap.appendChild(el('h4', 'section-header', '📏 Most Consistent (Lowest Variance)'));
+    conWrap.appendChild(el('h4', 'section-header', 'Most Consistent (Lowest Variance)'));
     const con = mostConsistentSubmitter(data);
     makeBarChart(conWrap, con.map(e => e.name), con.map(e => e.variance),
       { color: ACCENT, xLabel: 'Variance', title: 'Points variance (lower = more consistent)' });
     grid.appendChild(conWrap);
 
     const volWrap = el('div');
-    volWrap.appendChild(el('h4', 'section-header', '🎢 Most Volatile (Highest Variance)'));
+    volWrap.appendChild(el('h4', 'section-header', 'Most Volatile (Highest Variance)'));
     const vol = mostVolatileSubmitter(data);
     makeBarChart(volWrap, vol.map(e => e.name), vol.map(e => e.variance),
       { color: '#e05252', xLabel: 'Variance', title: 'Points variance (higher = more volatile)' });
@@ -43,7 +43,7 @@ export function renderTrends(container, data) {
   container.appendChild(divider());
 
   // ── Most Improved ───────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('📈 Most Improved'));
+  container.appendChild(sectionHeader('Most Improved'));
 
   const isCumulative = data.leagueRounds && data.leagueRounds.length > 1;
 
@@ -92,7 +92,7 @@ export function renderTrends(container, data) {
   container.appendChild(divider());
 
   // ── Points Over Time ────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('📉 Points Over Time (per player)'));
+  container.appendChild(sectionHeader('Points Over Time (per player)'));
   const { series, orderedRounds } = pointsOverTime(data);
   if (series.length > 0) {
     makeLineChart(container, orderedRounds, series, {
@@ -105,7 +105,7 @@ export function renderTrends(container, data) {
   container.appendChild(divider());
 
   // ── Rank Over Time ──────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('🏅 Rank Over Time'));
+  container.appendChild(sectionHeader('Rank Over Time'));
   container.appendChild(sectionCaption('Cumulative leaderboard position after each round. Lower = better. Rank is based on total points accumulated up to and including that round.'));
   const { orderedRounds: rankRounds, series: rankSeries } = rankOverTime(data);
   if (rankSeries.length > 0) {
@@ -115,7 +115,7 @@ export function renderTrends(container, data) {
   container.appendChild(divider());
 
   // ── Round-by-Round Breakdown ────────────────────────────────────────────
-  container.appendChild(sectionHeader('📋 Round-by-Round Breakdown'));
+  container.appendChild(sectionHeader('Round-by-Round Breakdown'));
   container.appendChild(sectionCaption('Expand each round to see that round\'s top 3 submissions and the cumulative leaderboard standings at that point in time.'));
   renderRoundBreakdown(container, data);
 }
@@ -132,7 +132,7 @@ function renderImprovedChart(container, improved) {
     ],
     { title: 'First half vs second half average', yLabel: 'Avg pts / round', height: 340 }
   );
-  container.appendChild(expander('📋 Open Table View', htmlTable(
+  container.appendChild(expander('Open Table View', htmlTable(
     ['Player', 'First Half Avg', 'Second Half Avg', 'Improvement'],
     improved.map(e => ({
       Player: e.player,
@@ -204,7 +204,7 @@ function makeRankChart(container, roundLabels, series, visiblePlayers = null) {
         tooltip: {
           backgroundColor: 'rgba(15,18,27,.95)',
           titleColor: '#dde1ea',
-          bodyColor: '#8b92a5',
+          bodyColor: '#b4b1c4',
           borderColor: '#2e3340',
           borderWidth: 1,
           callbacks: {
@@ -214,7 +214,7 @@ function makeRankChart(container, roundLabels, series, visiblePlayers = null) {
       },
       scales: {
         x: {
-          ticks: { color: '#8b92a5', maxRotation: 45 },
+          ticks: { color: '#b4b1c4', maxRotation: 45 },
           grid:  { color: 'rgba(255,255,255,.05)' },
         },
         y: {
@@ -222,7 +222,7 @@ function makeRankChart(container, roundLabels, series, visiblePlayers = null) {
           min: 1,
           max: maxRank,
           ticks: {
-            color:     '#8b92a5',
+            color:     '#b4b1c4',
             stepSize:  1,
             callback:  v => Number.isInteger(v) ? ordinal(v) : '',
           },
@@ -230,7 +230,7 @@ function makeRankChart(container, roundLabels, series, visiblePlayers = null) {
           title: {
             display: true,
             text:    'Rank',
-            color:   '#8b92a5',
+            color:   '#b4b1c4',
           },
         },
       },

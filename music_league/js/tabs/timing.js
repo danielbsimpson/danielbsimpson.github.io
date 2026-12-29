@@ -14,7 +14,7 @@ import {
 } from '../charts.js';
 
 export function renderTiming(container, data) {
-  container.appendChild(sectionHeader('⏱️ Submission & Voting Timing'));
+  container.appendChild(sectionHeader('Submission & Voting Timing'));
   container.appendChild(sectionCaption(
     'Timings are relative to each round\'s deadline. The submission/voting-open time uses the real 4pm deadline where known, otherwise it is estimated as the midpoint between the last submission and the first vote.'
   ));
@@ -55,15 +55,15 @@ export function renderTiming(container, data) {
   }
 
   const rRow = el('div', 'grid-4');
-  if (fastest_vote) rRow.appendChild(tileGroup('⚡🗳️ Fastest Single Vote',      [recordTile('⚡🗳️', fastest_vote.player_name, fmtHoursAfter(fastest_vote.vote_hours_after_playlist),  fastest_vote.round_name, '#0a1814', ACCENT)]));
-  if (slowest_vote) rRow.appendChild(tileGroup('🐌🗳️ Slowest Single Vote',      [recordTile('🐌🗳️', slowest_vote.player_name, fmtHoursAfter(slowest_vote.vote_hours_after_playlist),  slowest_vote.round_name, '#1e0a2e', '#b47bff')]));
-  if (earliest_sub) rRow.appendChild(tileGroup('📅 Earliest Single Submission', [recordTile('📅⚡', earliest_sub.player_name, fmtHoursBefore(earliest_sub.sub_hours_before_deadline), earliest_sub.round_name, '#0a1e14', '#ffd166')]));
-  if (latest_sub)   rRow.appendChild(tileGroup('🔥 Latest Single Submission',   [recordTile('🔥📅', latest_sub.player_name,   fmtHoursBefore(latest_sub.sub_hours_before_deadline),   latest_sub.round_name,   '#2a0e0e', '#e05252')]));
+  if (fastest_vote) rRow.appendChild(tileGroup('Fastest Single Vote',      [recordTile('⚡🗳️', fastest_vote.player_name, fmtHoursAfter(fastest_vote.vote_hours_after_playlist),  fastest_vote.round_name, '#0a1814', ACCENT)]));
+  if (slowest_vote) rRow.appendChild(tileGroup('Slowest Single Vote',      [recordTile('🐌🗳️', slowest_vote.player_name, fmtHoursAfter(slowest_vote.vote_hours_after_playlist),  slowest_vote.round_name, '#1e0a2e', '#b47bff')]));
+  if (earliest_sub) rRow.appendChild(tileGroup('Earliest Single Submission', [recordTile('📅⚡', earliest_sub.player_name, fmtHoursBefore(earliest_sub.sub_hours_before_deadline), earliest_sub.round_name, '#0a1e14', '#ffd166')]));
+  if (latest_sub)   rRow.appendChild(tileGroup('Latest Single Submission',   [recordTile('🔥📅', latest_sub.player_name,   fmtHoursBefore(latest_sub.sub_hours_before_deadline),   latest_sub.round_name,   '#2a0e0e', '#e05252')]));
   container.appendChild(rRow);
   container.appendChild(divider());
 
   // ── Timing podiums ─────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('🏅 Timing Podiums'));
+  container.appendChild(sectionHeader('Timing Podiums'));
   container.appendChild(sectionCaption('Top 3 per category based on average timing across all rounds.'));
 
   const podiumGrid = el('div', 'grid-4');
@@ -89,25 +89,25 @@ export function renderTiming(container, data) {
 
   // 1. Fastest average voter (lowest avg_hours_after_playlist)
   const fastVoters = [...voteStats].sort((a, b) => a.avg_hours_after_playlist - b.avg_hours_after_playlist).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('⚡ Fastest Average Voter', fastVoters.map((e, i) =>
+  podiumGrid.appendChild(tileGroup('Fastest Average Voter', fastVoters.map((e, i) =>
     recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtAfterPlaylist(e.avg_hours_after_playlist), `${e.rounds_voted} rounds`, '#0a1814', ACCENT)
   )));
 
   // 2. Most patient listener (highest avg_hours_after_playlist)
   const patientVoters = [...voteStats].sort((a, b) => b.avg_hours_after_playlist - a.avg_hours_after_playlist).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('🐌 Most Patient Listener', patientVoters.map((e, i) =>
+  podiumGrid.appendChild(tileGroup('Most Patient Listener', patientVoters.map((e, i) =>
     recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtAfterPlaylist(e.avg_hours_after_playlist), `${e.rounds_voted} rounds`, '#1e0a2e', '#b47bff')
   )));
 
   // 3. Submits the earliest (highest avg_hours_before_deadline)
   const earliestSubs = [...subStats].sort((a, b) => b.avg_hours_before_deadline - a.avg_hours_before_deadline).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('📅 Submits the Earliest', earliestSubs.map((e, i) =>
+  podiumGrid.appendChild(tileGroup('Submits the Earliest', earliestSubs.map((e, i) =>
     recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtBeforeDeadline(e.avg_hours_before_deadline), `${e.rounds_submitted} rounds`, '#0a1e14', '#ffd166')
   )));
 
   // 4. Cuts it close (lowest avg_hours_before_deadline)
   const lastSubs = [...subStats].sort((a, b) => a.avg_hours_before_deadline - b.avg_hours_before_deadline).slice(0, 3);
-  podiumGrid.appendChild(tileGroup('🔥 Cuts It Close', lastSubs.map((e, i) =>
+  podiumGrid.appendChild(tileGroup('Cuts It Close', lastSubs.map((e, i) =>
     recordTile(['🥇','🥈','🥉'][i], e.player_name, fmtBeforeDeadline(e.avg_hours_before_deadline), `${e.rounds_submitted} rounds`, '#2a0e0e', '#e05252')
   )));
 
@@ -115,14 +115,14 @@ export function renderTiming(container, data) {
   container.appendChild(divider());
 
   // ── Submission timing bar ───────────────────────────────────────────────
-  container.appendChild(sectionHeader('📅 Submission Timing — Hours Before Deadline'));
+  container.appendChild(sectionHeader('Submission Timing — Hours Before Deadline'));
   const subSorted = [...subStats].sort((a, b) => b.avg_hours_before_deadline - a.avg_hours_before_deadline);
   makeBarChart(container,
     subSorted.map(e => e.player_name),
     subSorted.map(e => e.avg_hours_before_deadline),
     { color: '#ffd166', xLabel: 'Avg Hours Before Deadline', title: 'Average submission lead time per player (higher = earlier)' }
   );
-  container.appendChild(expander('📋 Open Table View', htmlTable(
+  container.appendChild(expander('Open Table View', htmlTable(
     ['Player', 'Avg Hrs Before Deadline', 'Min Hrs', 'Max Hrs', 'Submissions'],
     subSorted.map(e => ({
       Player: e.player_name,
@@ -135,14 +135,14 @@ export function renderTiming(container, data) {
   container.appendChild(divider());
 
   // ── Vote timing: fastest listeners & last-minute voters ────────────────
-  container.appendChild(sectionHeader('🗳️ Vote Timing'));
+  container.appendChild(sectionHeader('Vote Timing'));
   {
     const grid = el('div', 'grid-2');
 
     // Fastest listeners = lowest avg_hours_after_playlist (voted soonest after playlist dropped)
     const fastSorted = [...voteStats].sort((a, b) => a.avg_hours_after_playlist - b.avg_hours_after_playlist);
     const fastWrap = el('div');
-    fastWrap.appendChild(el('h4', 'section-header', '⚡ Fastest Listeners'));
+    fastWrap.appendChild(el('h4', 'section-header', 'Fastest Listeners'));
     makeBarChart(fastWrap,
       fastSorted.map(e => e.player_name),
       fastSorted.map(e => e.avg_hours_after_playlist),
@@ -152,7 +152,7 @@ export function renderTiming(container, data) {
     // Latest voters = lowest avg_hours_before_vote_deadline
     const lateSorted = [...voteStats].sort((a, b) => a.avg_hours_before_vote_deadline - b.avg_hours_before_vote_deadline);
     const lateWrap = el('div');
-    lateWrap.appendChild(el('h4', 'section-header', '⏰ Latest Deadline Voters'));
+    lateWrap.appendChild(el('h4', 'section-header', 'Latest Deadline Voters'));
     makeBarChart(lateWrap,
       lateSorted.map(e => e.player_name),
       lateSorted.map(e => e.avg_hours_before_vote_deadline),
@@ -161,7 +161,7 @@ export function renderTiming(container, data) {
 
     container.appendChild(grid);
   }
-  container.appendChild(expander('📋 Open Table View', htmlTable(
+  container.appendChild(expander('Open Table View', htmlTable(
     ['Player', 'Avg Hrs After Playlist', 'Avg Hrs Before Vote Deadline', 'Votes Cast'],
     voteStats.map(e => ({
       Player: e.player_name,
@@ -173,7 +173,7 @@ export function renderTiming(container, data) {
   container.appendChild(divider());
 
   // ── Per-round line charts ───────────────────────────────────────────────
-  container.appendChild(sectionHeader('🔬 Per-Round Timing'));
+  container.appendChild(sectionHeader('Per-Round Timing'));
   container.appendChild(sectionCaption(
     'Rounds in chronological order. Each player is a separate coloured line.'
   ));
@@ -182,7 +182,7 @@ export function renderTiming(container, data) {
   const allPlayerNames = [...new Set(perRound.map(e => e.player_name))].sort();
 
   // Submission chart
-  container.appendChild(el('h4', 'section-header', '📅 Submission: Hours Before Deadline per Round'));
+  container.appendChild(el('h4', 'section-header', 'Submission: Hours Before Deadline per Round'));
   const subSeries = allPlayerNames
     .map(player => ({
       player,
@@ -205,7 +205,7 @@ export function renderTiming(container, data) {
   container.appendChild(divider());
 
   // Vote chart
-  container.appendChild(el('h4', 'section-header', '🗳️ Voting: Hours Before Vote Deadline per Round'));
+  container.appendChild(el('h4', 'section-header', 'Voting: Hours Before Vote Deadline per Round'));
   const voteSeries = allPlayerNames
     .map(player => ({
       player,
@@ -228,13 +228,13 @@ export function renderTiming(container, data) {
   container.appendChild(divider());
 
   // ── Player Deep-Dive ────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('🔍 Player Deep-Dive'));
+  container.appendChild(sectionHeader('Player Deep-Dive'));
   container.appendChild(sectionCaption('Select a player to see their individual submission and voting timing across all rounds.'));
 
   const allPlayerNamesDeep = [...new Set(perRound.map(e => e.player_name))].sort();
 
   const ctrlRow = el('div', 'panel-control-row');
-  ctrlRow.appendChild(el('span', 'panel-label', '🎯 Player:'));
+  ctrlRow.appendChild(el('span', 'panel-label', 'Player:'));
   const playerSel = document.createElement('select');
   playerSel.className = 'panel-select';
   allPlayerNamesDeep.forEach(n => {
@@ -273,7 +273,7 @@ export function renderTiming(container, data) {
 
     // Avg submission lead time
     if (playerSubStats) {
-      tilesRow.appendChild(tileGroup('📅 Avg Submission Lead Time', [
+      tilesRow.appendChild(tileGroup('Avg Submission Lead Time', [
         recordTile('📅', playerName, fmtBeforeDeadline(playerSubStats.avg_hours_before_deadline), `${playerSubStats.rounds_submitted} rounds`, '#0a1e14', '#ffd166'),
       ]));
     }
@@ -281,14 +281,14 @@ export function renderTiming(container, data) {
     // Earliest single submission (max sub_hours_before_deadline for this player)
     if (playerSubRows.length) {
       const earliest = playerSubRows.reduce((a, b) => b.value > a.value ? b : a);
-      tilesRow.appendChild(tileGroup('⚡ Earliest Submission', [
+      tilesRow.appendChild(tileGroup('Earliest Submission', [
         recordTile('⚡📅', playerName, fmtHoursBefore(earliest.value), earliest.round, '#0a1814', ACCENT),
       ]));
     }
 
     // Avg voter turnaround time
     if (playerVoteStats) {
-      tilesRow.appendChild(tileGroup('🗳️ Avg Voter Turnaround', [
+      tilesRow.appendChild(tileGroup('Avg Voter Turnaround', [
         recordTile('🗳️', playerName, fmtAfterPlaylist(playerVoteStats.avg_hours_after_playlist), `${playerVoteStats.rounds_voted} rounds`, '#0a1020', '#b47bff'),
       ]));
     }
@@ -296,7 +296,7 @@ export function renderTiming(container, data) {
     // Fastest single vote (min vote_hours_after_playlist for this player)
     if (playerVoteRows.length) {
       const fastest = playerVoteRows.reduce((a, b) => b.value < a.value ? b : a);
-      tilesRow.appendChild(tileGroup('⚡ Fastest Vote Cast', [
+      tilesRow.appendChild(tileGroup('Fastest Vote Cast', [
         recordTile('⚡🗳️', playerName, fmtHoursAfter(fastest.value), fastest.round, '#0a1814', ACCENT),
       ]));
     }
@@ -307,7 +307,7 @@ export function renderTiming(container, data) {
     const chartGrid = el('div', 'grid-2');
 
     const subWrap = el('div');
-    subWrap.appendChild(el('h4', 'section-header', '📅 Hours Before Submission Deadline'));
+    subWrap.appendChild(el('h4', 'section-header', 'Hours Before Submission Deadline'));
     if (playerSubRows.length) {
       makeBarChart(subWrap,
         playerSubRows.map(e => e.round),
@@ -320,7 +320,7 @@ export function renderTiming(container, data) {
     chartGrid.appendChild(subWrap);
 
     const voteWrap = el('div');
-    voteWrap.appendChild(el('h4', 'section-header', '🗳️ Hours After Playlist Drop to Vote'));
+    voteWrap.appendChild(el('h4', 'section-header', 'Hours After Playlist Drop to Vote'));
     if (playerVoteRows.length) {
       makeBarChart(voteWrap,
         playerVoteRows.map(e => e.round),

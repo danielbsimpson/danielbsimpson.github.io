@@ -8,7 +8,7 @@ import { assignHeadlines } from '../data.js';
 import { el, sectionHeader, sectionCaption } from '../charts.js';
 
 export function renderHeadlines(container, data) {
-  container.appendChild(sectionHeader('📰 Player Headlines'));
+  container.appendChild(sectionHeader('Player Headlines'));
   container.appendChild(sectionCaption(
     'Each player gets a personalized headline based on their performance metrics this season.'
   ));

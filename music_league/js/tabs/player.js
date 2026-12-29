@@ -35,7 +35,7 @@ export function renderPlayer(container, data) {
   }
 
   // ── Header + player selector ────────────────────────────────────────────
-  container.appendChild(sectionHeader('👤 Player Profile'));
+  container.appendChild(sectionHeader('Player Profile'));
 
   const ctrlRow = el('div', 'panel-control-row');
   const lbl = el('span', 'panel-label', 'Select player: ');
@@ -180,7 +180,7 @@ function buildProfile(container, data, playerName, names) {
     return r === 0 ? '#0a1e14' : r === 1 ? '#1a2228' : r === 2 ? '#2a1a0a' : '#21252e';
   }
   function rankAccent(r) {
-    return r === 0 ? ACCENT : r === 1 ? '#a8dadc' : r === 2 ? '#ffd166' : '#8b92a5';
+    return r === 0 ? ACCENT : r === 1 ? '#a8dadc' : r === 2 ? '#ffd166' : '#b4b1c4';
   }
 
   // ── Row 1: personal bests + total points ────────────────────────────────
@@ -282,7 +282,7 @@ function buildProfile(container, data, playerName, names) {
     const timeLabels = roundsOrdered.filter(n => roundPtsMap.has(n));
 
     if (timeLabels.length > 1) {
-      container.appendChild(sectionHeader('📈 Points Over Time'));
+      container.appendChild(sectionHeader('Points Over Time'));
       makeLineChart(
         container,
         timeLabels,
@@ -294,7 +294,7 @@ function buildProfile(container, data, playerName, names) {
   }
 
   // ── Submissions table ────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('🎵 Submissions'));
+  container.appendChild(sectionHeader('Submissions'));
   const roundNameMap = new Map(data.rounds.map(r => [r.ID, r.Name]));
   const subRows = mySubs
     .map(p => ({
@@ -306,6 +306,6 @@ function buildProfile(container, data, playerName, names) {
     .sort((a, b) => b.Points - a.Points);
 
   container.appendChild(
-    expander('📋 Open Table View', htmlTable(['Title', 'Artist(s)', 'Round', 'Points'], subRows))
+    expander('Open Table View', htmlTable(['Title', 'Artist(s)', 'Round', 'Points'], subRows))
   );
 }

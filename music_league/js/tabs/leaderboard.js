@@ -3,7 +3,7 @@
  */
 
 import {
-  top3Winners, topPodiumAppearances, mostMisunderstood,
+  topPodiumAppearances, mostMisunderstood,
   playerRoundAverages, uniqueVotersPerPlayer, zeroPointsIncidents,
   pointsPerSubmission, nameMap, leagueStandings,
 } from '../data.js';
@@ -13,45 +13,59 @@ import {
   statTile, tileGroup, makeBarChart, makeComboChart, makeHeatmap, esc, destroyChart, ACCENT,
 } from '../charts.js';
 
-const WINNER_STYLES  = [
-  { bg: '#2a220a', icon: '🥇' }, { bg: '#1a2228', icon: '🥈' }, { bg: '#2a1a0a', icon: '🥉' },
-  { bg: '#0a1e14', icon: '4️⃣' }, { bg: '#0d2019', icon: '5️⃣' },
-];
-const PODIUM_COLORS = ['#0a1e14','#0e2418','#152e1e','#1a3824','#1f3e28'];
-const MISUND_COLORS = ['#2a0a0a','#301010','#361616','#3a1c1c','#3e2020'];
-const AVG_COLORS    = ['#0a1626','#0e1c30','#12223a','#162842','#1a2e4a'];
+function standingsTable(standings, averages) {
+  const table = el('table', 'standings');
+  table.setAttribute('aria-label', 'Standings');
+  table.createTHead().insertRow().innerHTML =
+    '<th>#</th><th>Player</th><th aria-label="Points bar"></th><th>Avg / rd</th><th>Pts</th>';
+  const body = table.createTBody();
+  const max = Math.max(1, standings[0]?.points ?? 0);
+  for (const { id, rank, name, points } of standings) {
+    const row = body.insertRow();
+    row.insertCell().textContent = String(rank).padStart(2, '0');
+    row.append(el('th', '', name));
+    const bar = el('div', 'points-bar');
+    bar.style.setProperty('--points', Math.max(0, points / max * 100) + '%');
+    row.insertCell().append(bar);
+    row.insertCell().textContent = averages.get(id) ?? '—';
+    row.insertCell().textContent = points;
+  }
+  return table;
+}
+
+function highlights(data, averages) {
+  const group = el('div', 'highlights');
+  group.append(sectionHeader('Round highlights'));
+  function addList(title, entries, format) {
+    const tiles = entries.slice(0, 5).map((entry, index) =>
+      statTile(String(index + 1).padStart(2, '0'), entry.name, format(entry)));
+    group.append(tileGroup(title, tiles));
+  }
+  addList('Most podium finishes', topPodiumAppearances(data, 3), e => e.podium_appearances + '× top-3');
+  addList('Highest round average', averages, e => e.avg_points + ' avg · ' + e.rounds + ' rounds');
+  addList('Most misunderstood', mostMisunderstood(data, 5), e => e.points + ' pts');
+  return group;
+}
 
 export function renderLeaderboard(container, data) {
-  // ── Stat tiles ──────────────────────────────────────────────────────────
-  const winners = top3Winners(data, 5);
-  const podium  = topPodiumAppearances(data, 3).slice(0, 5);
-  const misund  = mostMisunderstood(data, 5);
-  const avgs    = playerRoundAverages(data).slice(0, 5);
+  const standings = leagueStandings(data);
+  const averages = playerRoundAverages(data);
+  const avgById = new Map(averages.map(e => [e.id, e.avg_points]));
+  const overview = el('div', 'overview');
+  const rankings = el('div');
+  rankings.append(sectionHeader('Standings'), standingsTable(standings, avgById));
+  overview.append(rankings, highlights(data, averages));
+  container.append(overview, divider());
 
-  const winTiles   = winners.map((w, i) => statTile(WINNER_STYLES[i].icon, w.name, `${w.points} pts`, WINNER_STYLES[i].bg));
-  const podTiles   = podium.map((e, i)  => statTile('🎯', e.name, `${e.podium_appearances}× top-3`, PODIUM_COLORS[i]));
-  const avgTiles   = avgs.map((e, i)    => statTile('📈', e.name, `${e.avg_points} avg · ${e.rounds} rounds`, AVG_COLORS[i]));
-  const misTiles   = misund.map((e, i)  => statTile('💔', e.name, `${e.points} pts`, MISUND_COLORS[i]));
 
-  const tileRow = el('div', 'grid-4');
-  tileRow.appendChild(tileGroup('🏆 Top 5 Winners',           winTiles));
-  tileRow.appendChild(tileGroup('🥇 Top Podium Appearances',  podTiles));
-  tileRow.appendChild(tileGroup('📈 Top by Round Average',    avgTiles));
-  tileRow.appendChild(tileGroup('😥 Most Misunderstood',      misTiles));
-  container.appendChild(tileRow);
-  container.appendChild(divider());
-
-  // ── [TEST] Combined Total + Average Points ──────────────────────────────
-  container.appendChild(sectionHeader('🏅 Points Overview — Total & Average per Round'));
+  container.appendChild(sectionHeader('Points Overview — Total & Average per Round'));
   container.appendChild(sectionCaption(
     'Bars show total points earned; the lollipops show average points per round.'
   ));
   {
-    const avgByName = new Map(playerRoundAverages(data).map(e => [e.name, e.avg_points]));
-
     // One row per player in official standings order; the stable sort keeps tiebreaks intact
-    const rows = leagueStandings(data).map(({ name, points }) =>
-      ({ name, total: points, avg: avgByName.get(name) ?? 0 }));
+    const rows = standings.map(({ id, name, points }) =>
+      ({ name, total: points, avg: avgById.get(id) ?? 0 }));
 
     // Sort toggle
     const controls = el('div', 'sort-toggle');
@@ -98,11 +112,10 @@ export function renderLeaderboard(container, data) {
   // Shared computations used by the per-round heatmap below
   const names  = nameMap(data.competitors);
   const pps    = pointsPerSubmission(data.submissions, data.votes);
-  const standings = leagueStandings(data);
   const uvResult = uniqueVotersPerPlayer(data);
 
   // ── Zero points incidents ───────────────────────────────────────────────
-  container.appendChild(sectionHeader('0️⃣ Zero Points Incidents'));
+  container.appendChild(sectionHeader('Zero Points Incidents'));
   const zpi = zeroPointsIncidents(data);
   const zMetric = el('p', 'caption', `Total zero-point rounds across all players: ${zpi.total}`);
   container.appendChild(zMetric);
@@ -143,7 +156,7 @@ export function renderLeaderboard(container, data) {
   container.appendChild(divider());
 
   // ── Per-round heatmap (Points / Unique Voters toggle) ─────────────────────
-  container.appendChild(sectionHeader('📊 Per-Round Heatmap'));
+  container.appendChild(sectionHeader('Per-Round Heatmap'));
   {
     const roundNameMap = new Map(data.rounds.map(r => [r.ID, r.Name]));
     const roundOrder   = [...data.rounds]
@@ -220,7 +233,7 @@ export function renderLeaderboard(container, data) {
   container.appendChild(divider());
 
   // ── Unique Voters ───────────────────────────────────────────────────────
-  container.appendChild(sectionHeader('👥 Unique Voters'));
+  container.appendChild(sectionHeader('Unique Voters'));
   container.appendChild(sectionCaption(
     'Distinct voters who gave each player ≥1 point, counted per round.'
   ));

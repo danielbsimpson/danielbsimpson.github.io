@@ -24,7 +24,7 @@ function hexToRgba(hex, alpha = 0.4) {
 const BUCKET_LABELS = ['Top 10%', '10–25%', '25–50%', 'Bottom 50%'];
 
 export function renderEconomy(container, data) {
-  container.appendChild(sectionHeader('💰 Point Economy'));
+  container.appendChild(sectionHeader('Point Economy'));
 
   // ── Summary metrics ─────────────────────────────────────────────────────
   const pe  = pointEconomySummary(data);
@@ -49,7 +49,7 @@ export function renderEconomy(container, data) {
   container.appendChild(divider());
 
   // ── Vote distribution ───────────────────────────────────────────────────
-  container.appendChild(sectionHeader('🎲 Vote Distribution'));
+  container.appendChild(sectionHeader('Vote Distribution'));
   const vd = voteDistribution(data);
   makeBarChart(container,
     vd.map(d => String(d.points)),
@@ -59,7 +59,7 @@ export function renderEconomy(container, data) {
   container.appendChild(divider());
 
   // ── Quantile share section ──────────────────────────────────────────────
-  container.appendChild(sectionHeader('📊 Vote Share by Quantile'));
+  container.appendChild(sectionHeader('Vote Share by Quantile'));
   container.appendChild(sectionCaption(
     'Submissions in each round are ranked by points received and grouped into percentile bands. ' +
     'The chart shows what share of that round\'s total points each band captured.'

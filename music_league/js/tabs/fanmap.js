@@ -25,9 +25,9 @@ export function renderFanMap(container, data) {
   const allPlayerNames = [...new Set([...names.values()])].sort();
 
   // ── Target player selector ─────────────────────────────────────────────
-  container.appendChild(sectionHeader('🤝 Fan Map'));
+  container.appendChild(sectionHeader('Fan Map'));
   const ctrlRow = el('div', 'panel-control-row');
-  ctrlRow.appendChild(el('span', 'panel-label', '🎯 Target player:'));
+  ctrlRow.appendChild(el('span', 'panel-label', 'Target player:'));
   const sel = document.createElement('select');
   sel.className = 'panel-select';
   allPlayerNames.forEach(n => {
@@ -81,7 +81,7 @@ function renderFansCompat(container, data, targetName) {
 
   // Biggest fans
   const leftWrap = el('div');
-  leftWrap.appendChild(el('h4', 'section-header', `💚 Biggest Fans of ${targetName}`));
+  leftWrap.appendChild(el('h4', 'section-header', `Biggest Fans of ${targetName}`));
   const fans = biggestFans(data, targetName).slice(0, 5);
   if (fans.length) {
     makeBarChart(leftWrap,
@@ -89,7 +89,7 @@ function renderFansCompat(container, data, targetName) {
       fans.map(f => f.points_given),
       { color: ACCENT, xLabel: 'Points Given', title: `Top 5 — points given to ${targetName}` }
     );
-    leftWrap.appendChild(expander('📋 Open Table View', htmlTable(
+    leftWrap.appendChild(expander('Open Table View', htmlTable(
       ['Voter', 'Points Given'],
       fans.map(f => ({ Voter: f.voter, 'Points Given': f.points_given }))
     )));
@@ -100,7 +100,7 @@ function renderFansCompat(container, data, targetName) {
 
   // Least compatible
   const rightWrap = el('div');
-  rightWrap.appendChild(el('h4', 'section-header', `💔 Least Compatible with ${targetName}`));
+  rightWrap.appendChild(el('h4', 'section-header', `Least Compatible with ${targetName}`));
   const compat = leastCompatible(data, targetName).slice(0, 5);
   if (compat.length) {
     makeBarChart(rightWrap,
@@ -108,7 +108,7 @@ function renderFansCompat(container, data, targetName) {
       compat.map(f => f.points_given),
       { color: '#e05252', xLabel: 'Points Given', title: `Bottom 5 — points given to ${targetName}` }
     );
-    rightWrap.appendChild(expander('📋 Open Table View', htmlTable(
+    rightWrap.appendChild(expander('Open Table View', htmlTable(
       ['Voter', 'Points Given'],
       compat.map(f => ({ Voter: f.voter, 'Points Given': f.points_given }))
     )));
@@ -122,7 +122,7 @@ function renderFansCompat(container, data, targetName) {
 
 function renderPlayerSankey(container, data, targetName) {
   container.innerHTML = '';
-  container.appendChild(el('h4', 'section-header', `🎵 How ${targetName} Voted`));
+  container.appendChild(el('h4', 'section-header', `How ${targetName} Voted`));
   container.appendChild(sectionCaption(`Points sent by ${targetName} to every other player across all rounds.`));
 
   const names = nameMap(data.competitors);
@@ -168,7 +168,7 @@ function renderPlayerSankey(container, data, targetName) {
 
 function renderIncomingSankey(container, data, targetName) {
   container.innerHTML = '';
-  container.appendChild(el('h4', 'section-header', `🎯 Who Voted for ${targetName}`));
+  container.appendChild(el('h4', 'section-header', `Who Voted for ${targetName}`));
   container.appendChild(sectionCaption(`Points received by ${targetName} from every other player across all rounds.`));
 
   const names    = nameMap(data.competitors);
@@ -214,7 +214,7 @@ function renderIncomingSankey(container, data, targetName) {
 
 function renderFullSankey(container, data) {
   container.innerHTML = '';
-  container.appendChild(el('h4', 'section-header', '🗺️ Full Points-Given Matrix'));
+  container.appendChild(el('h4', 'section-header', 'Full Points-Given Matrix'));
   container.appendChild(sectionCaption('Rows = voter  ·  Columns = submitter who received the points'));
 
   const edges = allVotesMatrix(data);
@@ -251,7 +251,7 @@ function renderFullSankey(container, data) {
 
 function renderPointsHeatmap(container, data) {
   container.innerHTML = '';
-  container.appendChild(el('h4', 'section-header', '🔥 Points Given Heatmap'));
+  container.appendChild(el('h4', 'section-header', 'Points Given Heatmap'));
   container.appendChild(sectionCaption('Rows = voter  ·  Columns = receiver  ·  Value = total points given across selected leagues'));
 
   const edges = allVotesMatrix(data);
@@ -293,7 +293,7 @@ function renderPointsHeatmap(container, data) {
 
 function renderGenerousVoter(container, data) {
   container.innerHTML = '';
-  container.appendChild(el('h4', 'section-header', '🎁 Most Generous Voter'));
+  container.appendChild(el('h4', 'section-header', 'Most Generous Voter'));
   container.appendChild(sectionCaption('Average number of distinct players voted for per round.'));
 
   const results = mostGenerousVoter(data);
