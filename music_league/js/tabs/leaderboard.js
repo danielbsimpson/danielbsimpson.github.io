@@ -10,7 +10,7 @@ import {
 
 import {
   el, sectionHeader, sectionCaption, divider,
-  statTile, tileGroup, makeBarChart, makeComboChart, makeHeatmap, esc, destroyChart, ACCENT,
+  statTile, tileGroup, makeBarChart, makeComboChart, makeHeatmap, destroyChart, ACCENT,
 } from '../charts.js';
 
 function standingsTable(standings, averages) {
@@ -128,14 +128,17 @@ export function renderLeaderboard(container, data) {
     });
 
     const zChart = el('div', 'zero-chart');
-    const maxCount = Math.max(...zpi.byPerson.map(p => p.zero_rounds));
+    const maxCount = Math.max(...zpi.byPerson.map(person => person.zero_rounds));
     zChart.style.setProperty('--zero-cols', maxCount);
     zpi.byPerson.forEach(person => {
       const row = el('div', 'zero-row');
-      row.appendChild(el('div', 'zero-row-label', person.name));
+      const label = el('h4', 'zero-row-label', person.name);
+      label.append(el('span', '', person.zero_rounds + '×'));
+      const tracks = el('ul', 'zero-tracks');
+      row.append(label, tracks);
 
       (byName.get(person.name) || []).forEach(inc => {
-        const tile = el('div', 'zero-tile');
+        const tile = el('li', 'zero-tile');
         const parts = [
           inc.league ? `League: ${inc.league}` : null,
           `Round: ${inc.round}`,
@@ -143,11 +146,16 @@ export function renderLeaderboard(container, data) {
           `Artist: ${inc.artist}`,
         ].filter(Boolean);
         tile.title = parts.join('\n');
-        tile.innerHTML =
-          `<span class="zero-tile-round">${esc(inc.round)}</span>` +
-          `<span class="zero-tile-song">${esc(inc.title)}</span>` +
-          `<span class="zero-tile-artist">${esc(inc.artist)}</span>`;
-        row.appendChild(tile);
+        const tape = el('span', 'cassette');
+        tape.setAttribute('aria-hidden', 'true');
+        const details = el('div', 'zero-details');
+        const league = inc.league.replace(/^(t5|uk|us)_league(\d+)$/i,
+          (_, group, number) => group.toUpperCase() + ' League ' + number);
+        const theme = data.leagueNames.length > 1 && league ? league + ' · ' + inc.round : inc.round;
+        details.append(el('span', 'zero-tile-round', theme),
+          el('strong', 'zero-tile-song', inc.title), el('span', 'zero-tile-artist', inc.artist));
+        tile.append(tape, details);
+        tracks.append(tile);
       });
       zChart.appendChild(row);
     });
