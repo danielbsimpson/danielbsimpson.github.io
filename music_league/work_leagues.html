@@ -216,9 +216,12 @@
   }
 
   // ── Load & render ─────────────────────────────────────────────────────
+  let latestRequest = 0;
   async function loadAndRender() {
+    const request = ++latestRequest;
     const dirs = getSelectedDirs();
     if (dirs.length === 0) {
+      doneLoading();
       showError('Please select at least one league.');
       return;
     }
@@ -230,16 +233,17 @@
     renderedTabs.clear();
 
     try {
-      currentData = await loadLeagueData(dirs, getRegionBasePath(), getRegionAliases());
+      const data = await loadLeagueData(dirs, getRegionBasePath(), getRegionAliases());
+      if (request !== latestRequest) return;
+      currentData = data;
       doneLoading();
-      $('region-label').textContent = document.querySelector('input[name=mode]:checked').value === 'cumulative'
-        ? 'Work · ' + getRegionConfig().label.replace(/ Leagues$/, '') : 'Work';
       updateHeader(currentData, dirs.length, getRegionConfig().label);
       $('page-header').style.display = 'block';
       $('tab-nav').style.display     = 'flex';
       $('tab-panels').style.display  = 'block';
       switchTab(activeTab, /* force= */ true);
     } catch (e) {
+      if (request !== latestRequest) return;
       doneLoading();
       showError('Error loading data: ' + e.message);
       console.error(e);

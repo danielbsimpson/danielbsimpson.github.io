@@ -17,8 +17,11 @@ export function updateHeader(data, count, group) {
   const total = votes.reduce((sum, vote) => sum + Number(vote.Points || 0), 0);
   const cumulative = document.querySelector('input[name="mode"]:checked').value === 'cumulative';
   const leagues = count + (count === 1 ? ' league' : ' leagues');
+  const groupName = group.replace(/ Leagues$/, '');
+  const region = document.getElementById('region-label');
+  if (region) region.textContent = cumulative ? 'Work · ' + groupName : 'Work';
   const selection = cumulative
-    ? group.replace(/ Leagues$/, '') + ' · ' + leagues
+    ? groupName + ' · ' + leagues
     : document.getElementById('single-league-select').selectedOptions[0].text;
   document.getElementById('selection').textContent = cumulative ? 'Cumulative · ' + leagues : selection;
   const caption = document.getElementById('page-caption');

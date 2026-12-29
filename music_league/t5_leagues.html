@@ -178,9 +178,12 @@
   }
 
   // ── Load & render ─────────────────────────────────────────────────────
+  let latestRequest = 0;
   async function loadAndRender() {
+    const request = ++latestRequest;
     const dirs = getSelectedDirs();
     if (dirs.length === 0) {
+      doneLoading();
       showError('Please select at least one league.');
       return;
     }
@@ -192,7 +195,9 @@
     renderedTabs.clear();
 
     try {
-      currentData = await loadLeagueData(dirs, '../data/t5_leagues/');
+      const data = await loadLeagueData(dirs, '../data/t5_leagues/');
+      if (request !== latestRequest) return;
+      currentData = data;
       doneLoading();
       updateHeader(currentData, dirs.length, 'T5 Friends');
       $('page-header').style.display = 'block';
@@ -200,6 +205,7 @@
       $('tab-panels').style.display  = 'block';
       switchTab(activeTab, /* force= */ true);
     } catch (e) {
+      if (request !== latestRequest) return;
       doneLoading();
       showError('Error loading data: ' + e.message);
       console.error(e);
